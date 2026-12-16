@@ -162,7 +162,10 @@ function renderLogin() {
 document.addEventListener("submit", async e => {
   if (e.target.id === "profile-form") {
     e.preventDefault(); const d = Object.fromEntries(new FormData(e.target)); const status = $("#auth-status"); status.textContent = "Saving your details…";
-    const { data, error } = await supabase.auth.updateUser({ data: { full_name: d.full_name.trim(), contact_number: d.contact_number.trim(), pincode: d.pincode.trim() } });
+    const profile = { id: user.id, full_name: d.full_name.trim(), contact_number: d.contact_number.trim(), pincode: d.pincode.trim(), updated_at: new Date().toISOString() };
+    const { error: profileError } = await supabase.from("profiles").upsert(profile, { onConflict: "id" });
+    if (profileError) { authMessage = `Could not save your profile to the database: ${profileError.message}. Please contact support.`; renderLogin(); return; }
+    const { data, error } = await supabase.auth.updateUser({ data: { full_name: profile.full_name, contact_number: profile.contact_number, pincode: profile.pincode } });
     if (error) { authMessage = error.message; } else { user = data.user; authMessage = ""; }
     renderLogin();
   }

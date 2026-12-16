@@ -7,6 +7,7 @@ No install or build. Open `index.html` in a browser (or run `python3 -m http.ser
 - Supplied product photos and remaining photo requirements: `assets/README.md`
 - Cart persists in localStorage. The shop page requires Google sign-in and a completed customer profile.
 - Google OAuth verifies the user's email. Their name, contact number, and PIN code are saved to Supabase Auth user metadata.
+- The profile form also upserts these details into `public.profiles`; run `supabase-profiles.sql` once in the new project's SQL Editor first. Row Level Security limits each customer to their own profile row.
 
 ## Supabase setup
 
