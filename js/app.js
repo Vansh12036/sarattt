@@ -14,7 +14,7 @@ const ic = (n, s = 20) => `<svg width="${s}" height="${s}" viewBox="0 0 24 24" f
 const money = p => p === null ? "Price coming soon" : new Intl.NumberFormat("en-IN", { style: "currency", currency: "INR", maximumFractionDigits: 0 }).format(p);
 const esc = v => String(v ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
 const wordmark = `<span class="wordmark"><span>SARAT</span><small>GOLD TEA</small></span>`;
-const supabase = window.supabase?.createClient("https://iconkqartfietoidpvya.supabase.co", "sb_publishable_K48ifqh830YSBfaQaP1dkQ_qZcZokms");
+const supabase = window.supabase?.createClient("https://wyjizhrrggqgekulubra.supabase.co", "sb_publishable_W1Thztzue04x9EClfLf8qw_fy_T0dkJ");
 const productVisual = (p, cls = "") => p.image
   ? `<img${cls ? ` class="${cls}"` : ""} src="${p.image}" alt="${p.name} ${p.weight} pack" loading="lazy" decoding="async">`
   : `<div class="image-needed" role="img" aria-label="Product photo needed for ${p.name} ${p.weight}"><span>Product photo needed</span><small>${p.weight}</small></div>`;
@@ -36,6 +36,11 @@ const toast = msg => { const t = $("#toast"); t.textContent = msg; t.classList.a
 function addItem(slug, qty = 1) { const l = cart.find(x => x.slug === slug); l ? l.qty = Math.min(99, l.qty + qty) : cart.push({ slug, qty }); changed(); }
 function setQty(slug, q) { const l = cart.find(x => x.slug === slug); if (!l) return; if (q < 1) cart = cart.filter(x => x !== l); else l.qty = Math.min(99, q); changed(); }
 function logout() { if (supabase) supabase.auth.signOut(); user = null; changed(); }
+async function signInWithGoogle() {
+  if (!supabase) { authMessage = "Sign-in is unavailable. Please reload and try again."; renderLogin(); return; }
+  const { error } = await supabase.auth.signInWithOAuth({ provider: "google", options: { redirectTo: `${location.origin}/login.html` } });
+  if (error) { authMessage = error.message; renderLogin(); }
+}
 function profileComplete() { const m = user?.user_metadata || {}; return Boolean(m.full_name && m.contact_number && m.pincode); }
 function goLogin() { location.href = "login.html?next=shop.html"; }
 const openCart = () => $("#drawer").classList.add("open");
@@ -77,7 +82,7 @@ function chrome() {
     <div><h3>Contact</h3><p>${footerContact}</p></div></div>
     <div class="fb"><div class="wrap"><p>© ${new Date().getFullYear()} ${SITE.company}. All rights reserved.</p><ul><li><a href="contact.html#privacy">Privacy Policy</a></li><li><a href="contact.html#terms">Terms and Conditions</a></li><li><a href="contact.html#refunds">Return and Refund Policy</a></li><li><a href="contact.html#shipping">Shipping Policy</a></li></ul></div></div></footer>
     <div id="drawer" aria-hidden="true"><div class="ov" data-a="closecart"></div><aside role="dialog" aria-label="Shopping cart"><div class="dh"><h2>Your cart</h2><button data-a="closecart" aria-label="Close cart">${ic("x", 22)}</button></div><div id="dbody" style="display:contents"></div></aside></div>
-    <div id="modal" data-a="closemodal"><div class="mbox" role="dialog" aria-modal="true" aria-label="Log in"><button class="x" data-a="closemodal" aria-label="Close">${ic("x")}</button>${wordmark}<h2>Log in to continue</h2><p>Please log in to place your order.</p><a class="btn btn-green btn-block" href="login.html?next=shop.html">Continue with email</a></div></div>
+    <div id="modal" data-a="closemodal"><div class="mbox" role="dialog" aria-modal="true" aria-label="Log in"><button class="x" data-a="closemodal" aria-label="Close">${ic("x")}</button>${wordmark}<h2>Log in to continue</h2><p>Please log in to place your order.</p><a class="btn btn-green btn-block" href="login.html?next=shop.html">Continue with Google</a></div></div>
     <div id="toast" role="status"></div>
     <button class="back-top" data-a="top" aria-label="Back to top">${ic("up", 18)}</button>
     <div class="site-loader" id="site-loader" aria-label="Loading Sarat Gold Tea"><span class="loader-mark">S</span><span class="loader-line"></span></div>`);
@@ -148,18 +153,13 @@ function renderCart() {
 function renderLogin() {
   const m = user?.user_metadata || {};
   if (!supabase) { $("#loginbox").innerHTML = `<h1>Login unavailable</h1><p>Supabase could not be loaded. Check your internet connection and reload.</p>`; return; }
-  if (!user) { $("#loginbox").innerHTML = `<h1>Welcome to Sarat Gold Tea</h1><p style="margin-top:8px">Enter your email and we’ll send you a secure sign-in link.</p><form id="email-login" ${authFormStyle}><label>Email address<input class="field" type="email" name="email" autocomplete="email" required></label><button class="btn btn-green btn-block" type="submit">Send sign-in link</button></form><p class="note" id="auth-status" role="status">${authMessage}</p>`; return; }
+  if (!user) { $("#loginbox").innerHTML = `<h1>Welcome to Sarat Gold Tea</h1><p style="margin-top:8px">Choose a Google account to continue.</p><button class="g-btn" type="button" data-a="google-login"><svg width="20" height="20" viewBox="0 0 48 48" aria-hidden="true"><path fill="#EA4335" d="M24 9.5c3.5 0 6.6 1.2 9.1 3.6l6.8-6.8C35.8 2.4 30.3 0 24 0 14.6 0 6.5 5.4 2.6 13.2l7.9 6.1C12.4 13.6 17.7 9.5 24 9.5z"/><path fill="#4285F4" d="M46.5 24.5c0-1.6-.1-3.1-.4-4.5H24v9h12.7c-.6 3-2.3 5.5-4.8 7.2l7.5 5.8c4.4-4.1 7.1-10.1 7.1-17.5z"/><path fill="#FBBC05" d="M10.5 28.7a14.5 14.5 0 0 1 0-9.4l-7.9-6.1a24 24 0 0 0 0 21.6z"/><path fill="#34A853" d="M24 48c6.5 0 11.9-2.1 15.9-5.8l-7.5-5.8c-2.1 1.4-4.9 2.3-8.4 2.3-6.3 0-11.6-4.1-13.5-9.8l-7.9 6.1C6.5 42.6 14.6 48 24 48z"/></svg>Continue with Google</button><p class="note" id="auth-status" role="status">${esc(authMessage)}</p>`; return; }
   if (!profileComplete()) { $("#loginbox").innerHTML = `<h1>Complete your profile</h1><p style="margin-top:8px">Verified as ${esc(user.email)}. Add your details to continue.</p><form id="profile-form" ${authFormStyle}><label>Full name<input class="field" name="full_name" autocomplete="name" required value="${esc(m.full_name)}"></label><label>Contact number<input class="field" type="tel" name="contact_number" autocomplete="tel" inputmode="tel" pattern="[0-9+() -]{10,15}" required value="${esc(m.contact_number)}"></label><label>City PIN code<input class="field" name="pincode" inputmode="numeric" pattern="[0-9]{6}" maxlength="6" required value="${esc(m.pincode)}"></label><button class="btn btn-green btn-block" type="submit">Save and continue</button></form><p class="note" id="auth-status" role="status">${esc(authMessage)}</p><button class="btn btn-out btn-block" data-a="logout">Log out</button>`; return; }
   const next = params.get("next") === "shop.html" ? "shop.html" : "shop.html";
   $("#loginbox").innerHTML = `<h1>You’re all set, ${esc(m.full_name)}.</h1><p style="margin-top:8px">Your email is verified and profile is saved.</p><a class="btn btn-green btn-block" style="margin-top:24px" href="${next}">Continue</a><button class="btn btn-out btn-block" style="margin-top:12px" data-a="logout">Log out</button>`;
 }
 
 document.addEventListener("submit", async e => {
-  if (e.target.id === "email-login") {
-    e.preventDefault(); const email = new FormData(e.target).get("email").trim(); authMessage = "Sending sign-in link…"; renderLogin();
-    const { error } = await supabase.auth.signInWithOtp({ email, options: { emailRedirectTo: `${location.origin}${location.pathname}` } });
-    authMessage = error ? error.message : `Check ${email} for your sign-in link, then return here.`; renderLogin();
-  }
   if (e.target.id === "profile-form") {
     e.preventDefault(); const d = Object.fromEntries(new FormData(e.target)); const status = $("#auth-status"); status.textContent = "Saving your details…";
     const { data, error } = await supabase.auth.updateUser({ data: { full_name: d.full_name.trim(), contact_number: d.contact_number.trim(), pincode: d.pincode.trim() } });
@@ -176,6 +176,7 @@ document.addEventListener("click", e => {
     add: () => { addItem(s); openCart(); },
     cart: openCart, closecart: closeCart, closemodal: () => { $("#modal").classList.remove("open"); },
     logout, acct: () => user ? logout() : (location.href = "login.html?next=shop.html"),
+    "google-login": signInWithGoogle,
     inc: () => setQty(s, cart.find(l => l.slug === s).qty + 1), dec: () => setQty(s, cart.find(l => l.slug === s).qty - 1), rm: () => setQty(s, 0),
     checkout: () => requireLogin(() => { closeCart(); toast("Checkout is not built yet. This frontend is ready for payment integration."); }),
     menu: () => { const o = $("#mobnav").classList.toggle("open"); b.setAttribute("aria-expanded", o); },
