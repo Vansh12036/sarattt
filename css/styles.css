@@ -67,7 +67,7 @@ header.top{position:sticky;top:0;z-index:40;background:rgba(247,243,232,.97);bac
 .grid{display:grid;gap:24px}
 .card{display:flex;flex-direction:column;background:var(--surface);border:1px solid rgba(6,69,47,.08);border-radius:8px;overflow:hidden;box-shadow:0 4px 24px rgba(23,37,30,.06);transition:transform .3s,box-shadow .3s,border-color .3s}
 .card:hover{transform:translateY(-4px);box-shadow:0 10px 30px rgba(18,61,43,.16)}
-.card .im{overflow:hidden;background:var(--cream)}.card img{aspect-ratio:4/5;width:100%;object-fit:contain;padding:12px;background:var(--cream);mix-blend-mode:multiply;transition:transform .55s cubic-bezier(.2,.7,.2,1)}.card[data-slug="sarat-gold-tea-500g"] img{transform:scale(.82)}.card[data-slug="sarat-gold-tea-500g"]:hover img{transform:scale(.85)}.card:hover img{transform:scale(1.045)}.card[data-slug="sarat-gold-tea-500g"]:hover img{transform:scale(.85)}
+.card .im{overflow:hidden;background:var(--cream)}.card img{aspect-ratio:4/5;width:100%;object-fit:contain;padding:12px;background:var(--cream);mix-blend-mode:multiply;transition:transform .55s cubic-bezier(.2,.7,.2,1)}.card[data-slug="sarat-gold-tea-250g"] img,.card[data-slug="sarat-gold-tea-500g"] img{filter:brightness(.88) saturate(.82)}.card[data-slug="sarat-gold-tea-500g"] img{transform:scale(.82)}.card[data-slug="sarat-gold-tea-500g"]:hover img{transform:scale(.85)}.card:hover img{transform:scale(1.045)}.card[data-slug="sarat-gold-tea-500g"]:hover img{transform:scale(.85)}
 .image-needed{aspect-ratio:4/5;width:100%;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:8px;background:linear-gradient(145deg,#f6f0e3,#ebe2ce);color:var(--forest);text-align:center;padding:20px}.image-needed span{font-family:Fraunces,Georgia,serif;font-size:1.2rem}.image-needed small{color:var(--gold-d);font-weight:600}
 .card .bd{display:flex;flex-direction:column;flex:1;padding:20px}.card h3{font-size:1.25rem}
 .card .w{color:var(--gold-d);font-weight:600}.card .s{flex:1;margin-top:8px;color:rgba(36,36,36,.8)}
@@ -110,7 +110,7 @@ header.top{position:sticky;top:0;z-index:40;background:rgba(247,243,232,.97);bac
 /* product */
 .crumb{padding-top:24px;font-size:14px;color:rgba(36,36,36,.7)}.crumb a:hover{color:var(--forest)}
 .pd{display:grid;gap:40px;padding:36px 0 72px}
-.pd .main{aspect-ratio:4/5;width:100%;object-fit:contain;border-radius:8px;background:var(--cream);padding:12px;mix-blend-mode:multiply}
+.pd[data-slug="sarat-gold-tea-250g"] .main,.pd[data-slug="sarat-gold-tea-500g"] .main,.pd[data-slug="sarat-gold-tea-250g"] .thumbs img,.pd[data-slug="sarat-gold-tea-500g"] .thumbs img{filter:brightness(.88) saturate(.82)}.pd .main{aspect-ratio:4/5;width:100%;object-fit:contain;border-radius:8px;background:var(--cream);padding:12px;mix-blend-mode:multiply}
 .pd .image-needed{border-radius:6px}
 .thumbs{display:flex;gap:12px;margin-top:16px}.thumbs button{border:2px solid transparent;border-radius:2px;overflow:hidden;opacity:.7}.thumbs button[aria-pressed=true]{border-color:var(--gold);opacity:1}.thumbs img{width:64px;height:80px;object-fit:cover}
 .pd h1{font-size:clamp(2.2rem,5vw,3rem)}.pd .w{font-size:1.25rem;font-weight:600;color:var(--gold-d)}.pd .pr{font-size:1.5rem;font-weight:600;color:var(--forest);margin:18px 0}.pd .d{font-size:1.1rem;max-width:34em}

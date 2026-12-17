@@ -137,6 +137,7 @@ function renderProduct() {
   const p = find(params.get("slug"));
   if (!p) { $("#pd").innerHTML = `<div class="emptybox"><p>We could not find that product.</p><a class="btn btn-green" href="shop.html">Back to shop</a></div>`; return; }
   document.title = `${p.name} ${p.weight} | Sarat Gold Tea`;
+  $("#pd").dataset.slug = p.slug;
   $("#crumb").innerHTML = `<a href="shop.html">Shop</a> / <span style="color:var(--forest)">${p.weight}</span>`;
   $("#pd").innerHTML = `<div>${p.gallery.length ? `<img class="main" src="${p.gallery[pd.img]}" alt="${p.name} ${p.weight} pack"><div class="thumbs">${p.gallery.map((g, i) => `<button data-a="thumb" data-i="${i}" aria-pressed="${pd.img === i}" aria-label="Show image ${i + 1}"><img src="${g}" alt=""></button>`).join("")}</div>` : productVisual(p, "main")}</div>
   <div><h1>${p.name}</h1><p class="w">${p.weight}</p><p class="pr">${money(p.price)}</p><p class="d">${p.description}</p>
