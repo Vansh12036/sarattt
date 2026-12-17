@@ -8,5 +8,6 @@
 - `products/sarat-1kg-front.png`: supplied 1 kg front pouch photo.
 - `products/sarat-1kg-ziplock.png`: supplied 1 kg zip-lock pouch photo.
 - `products/sarat-lifestyle.png`: supplied lifestyle photo.
+- `products/sarat-gold-tea-hero.jpeg`: supplied gold teacup image used in the homepage hero.
 
 Photos still needed: the official Sarat Gold Tea logo and the 24 kg bulk pack. The site uses a text wordmark until a standalone logo is supplied.
