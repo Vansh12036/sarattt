@@ -80,7 +80,13 @@ function chrome() {
     <div><h3>Quick links</h3><ul>${links.map(l => `<li><a href="${l[0]}">${l[1]}</a></li>`).join("")}<li><a href="cart.html">Cart</a></li></ul></div>
     <div><h3>Shop</h3><ul><li><a href="shop.html">All products</a></li>${PRODUCTS.map(p => `<li><a href="product.html?slug=${p.slug}">${p.weight}</a></li>`).join("")}</ul></div>
     <div><h3>Contact</h3><p>${footerContact}</p></div></div>
-    <div class="fb"><div class="wrap"><p>© ${new Date().getFullYear()} ${SITE.company}. All rights reserved.</p><ul><li><a href="contact.html#privacy">Privacy Policy</a></li><li><a href="contact.html#terms">Terms and Conditions</a></li><li><a href="contact.html#refunds">Return and Refund Policy</a></li><li><a href="contact.html#shipping">Shipping Policy</a></li></ul></div></div></footer>
+    <section class="policy-footer" aria-labelledby="policy-heading"><div class="wrap"><h2 id="policy-heading">Policies</h2><div class="policy-list">
+      <details id="privacy"><summary>Privacy Policy</summary><p>Your personal information will be used only to respond to enquiries and provide customer support.</p></details>
+      <details id="terms"><summary>Terms &amp; Conditions</summary><p>All orders are subject to product availability and confirmation by our company. Prices and product details may change.</p></details>
+      <details id="refunds"><summary>Return &amp; Refund Policy</summary><p>If you receive a damaged, incorrect or defective product, contact us with your order details for assistance.</p></details>
+      <details id="shipping"><summary>Shipping Policy</summary><p>Delivery availability, charges and estimated timelines will be communicated during order confirmation.</p></details>
+    </div></div></section>
+    <div class="fb"><div class="wrap"><p>© ${new Date().getFullYear()} ${SITE.company}. All rights reserved.</p><ul><li><a href="#privacy">Privacy Policy</a></li><li><a href="#terms">Terms and Conditions</a></li><li><a href="#refunds">Return and Refund Policy</a></li><li><a href="#shipping">Shipping Policy</a></li></ul></div></div></footer>
     <div id="drawer" aria-hidden="true"><div class="ov" data-a="closecart"></div><aside role="dialog" aria-label="Shopping cart"><div class="dh"><h2>Your cart</h2><button data-a="closecart" aria-label="Close cart">${ic("x", 22)}</button></div><div id="dbody" style="display:contents"></div></aside></div>
     <div id="modal" data-a="closemodal"><div class="mbox" role="dialog" aria-modal="true" aria-label="Log in"><button class="x" data-a="closemodal" aria-label="Close">${ic("x")}</button>${wordmark}<h2>Log in to continue</h2><p>Please log in to place your order.</p><a class="btn btn-green btn-block" href="login.html?next=shop.html">Continue with Google</a></div></div>
     <div id="toast" role="status"></div>
