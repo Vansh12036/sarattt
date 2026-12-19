@@ -42,7 +42,8 @@ async function signInWithGoogle() {
   const next = ["cart.html", "shop.html", "index.html"].includes(requestedNext) ? requestedNext : "cart.html";
   const { error } = await supabase.auth.signInWithOAuth({ provider: "google", options: { redirectTo: `${location.origin}/login.html?next=${encodeURIComponent(next)}` } });
   if (error) { authMessage = error.message; renderLogin(); }
-}function goLogin(next = "cart.html") { location.href = `login.html?next=${encodeURIComponent(next)}`; }
+}
+function goLogin(next = "cart.html") { location.href = `login.html?next=${encodeURIComponent(next)}`; }
 const openCart = () => $("#drawer").classList.add("open");
 const closeCart = () => $("#drawer").classList.remove("open");
 
