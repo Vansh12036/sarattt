@@ -246,3 +246,47 @@ footer.ft{background:#10291f}.fg{padding-top:48px;padding-bottom:48px}.ft h3{fon
   .hero .cta{flex-direction:row;flex-wrap:nowrap;gap:8px;margin-top:24px}
   .hero .cta .btn{flex:1 1 0;min-width:0;min-height:46px;padding-inline:8px;font-size:clamp(.58rem,2.6vw,.72rem);letter-spacing:.025em;white-space:nowrap}
 }
+/* Tighter, more editorial layout for phones */
+@media(max-width:767px){
+  .announcement{display:none}
+  .bar{height:62px}
+  header.top{box-shadow:0 1px 0 rgba(23,58,44,.08);backdrop-filter:none}
+  .hero{background:#f4efe4;color:#27271f}
+  .hero:before,.hero:after{display:none}
+  .hero>.wrap{padding:26px 0 34px;gap:25px}
+  .hero-copy:before{content:"JIND, HARYANA  ·  TEA FOR EVERYDAY CHAI";margin-bottom:12px;color:#87601f;font-size:9px;letter-spacing:.13em}
+  .hero h1{max-width:11ch;color:#173a2c;font-size:clamp(2.65rem,11vw,3.5rem);line-height:1.01;letter-spacing:-.045em}
+  .hero p{max-width:29ch;margin-top:14px;color:#5f5a4f;font-size:1rem;line-height:1.55}
+  .hero .cta{margin-top:20px}
+  .hero .cta .btn{min-height:44px;border-radius:2px;font-size:clamp(.56rem,2.5vw,.7rem)}
+  .hero-photo{width:100%;height:auto;max-width:none;aspect-ratio:1.18;border-radius:2px;background:#e8dfcf}
+  .hero-photo img{object-fit:cover;object-position:center 53%}
+  section.pad{padding:42px 0}
+  .section-heading{margin:0 0 22px;text-align:left}
+  .section-heading .eyebrow{margin-bottom:7px}
+  .section-heading .sec{font-size:2rem;line-height:1.08}
+  .feat{border-top:1px solid #d8cfbd;border-bottom:0}
+  .feat>div{padding:18px 12px;border-right:1px solid #d8cfbd}
+  .feat h3{margin-top:10px;font-size:1.08rem;line-height:1.18}
+  .feat p{font-size:.88rem;line-height:1.45}
+  .packaging{padding-top:44px}
+  .pack-carousel{margin-inline:-4px}
+  .pack-slides{min-height:320px}
+  .experience{gap:24px}
+  .experience>img{width:100%;max-width:none;aspect-ratio:1.18;object-fit:cover;object-position:center;border-radius:2px}
+  .experience h2{max-width:14ch;font-size:2.2rem}
+  .why li{gap:12px;margin-top:16px;padding-top:12px}
+  .why b{font-size:.95rem}
+  .story{padding:28px 22px;border-left-width:2px}
+  .story .sec{font-size:2.05rem;line-height:1.08}
+  .story p{font-size:.96rem;line-height:1.55}
+  .reviews{display:none}
+  .faq{padding-top:42px;padding-bottom:42px}
+  .faqgrid{margin-top:12px}
+  .faq details{padding:15px 0}
+  .faq summary{font-size:1.05rem}
+  .newsletter{padding:40px 0}
+  .newsletter-inner{gap:18px}
+  .newsletter h2{font-size:2rem;line-height:1.1}
+  footer.ft .fg{gap:28px;padding-top:38px;padding-bottom:38px}
+}
