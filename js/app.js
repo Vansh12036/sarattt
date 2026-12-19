@@ -226,8 +226,8 @@ async function start() {
   render();
   if (page !== "login" && !user) {
     try {
-      if (!sessionStorage.getItem("sarat-login-prompt-seen")) {
-        sessionStorage.setItem("sarat-login-prompt-seen", "1");
+      if (!sessionStorage.getItem("sarat-login-notice-seen")) {
+        sessionStorage.setItem("sarat-login-notice-seen", "1");
         setTimeout(() => $("#login-notice").classList.add("shown"), 700);
       }
     } catch {}
