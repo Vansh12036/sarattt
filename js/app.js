@@ -36,7 +36,13 @@ const toast = msg => { const t = $("#toast"); t.textContent = msg; t.classList.a
 function addItem(slug, qty = 1) { const l = cart.find(x => x.slug === slug); l ? l.qty = Math.min(99, l.qty + qty) : cart.push({ slug, qty }); changed(); }
 function setQty(slug, q) { const l = cart.find(x => x.slug === slug); if (!l) return; if (q < 1) cart = cart.filter(x => x !== l); else l.qty = Math.min(99, q); changed(); }
 function logout() { if (supabase) supabase.auth.signOut(); user = null; changed(); }
-function goLogin(next = "cart.html") { location.href = `login.html?next=${encodeURIComponent(next)}`; }
+async function signInWithGoogle() {
+  if (!supabase) { authMessage = "Sign-in is unavailable. Please reload and try again."; renderLogin(); return; }
+  const requestedNext = params.get("next");
+  const next = ["cart.html", "shop.html", "index.html"].includes(requestedNext) ? requestedNext : "cart.html";
+  const { error } = await supabase.auth.signInWithOAuth({ provider: "google", options: { redirectTo: `${location.origin}/login.html?next=${encodeURIComponent(next)}` } });
+  if (error) { authMessage = error.message; renderLogin(); }
+}function goLogin(next = "cart.html") { location.href = `login.html?next=${encodeURIComponent(next)}`; }
 const openCart = () => $("#drawer").classList.add("open");
 const closeCart = () => $("#drawer").classList.remove("open");
 
@@ -156,24 +162,11 @@ function renderLogin() {
   const requestedNext = params.get("next");
   const next = ["cart.html", "shop.html", "index.html"].includes(requestedNext) ? requestedNext : "cart.html";
   if (!user) {
-    $("#loginbox").innerHTML = `<h1>Welcome to Sarat Gold Tea</h1><p style="margin-top:8px">Enter your email and we’ll send you a secure sign-in link.</p><form id="email-login" style="display:grid;gap:14px;margin-top:22px;text-align:left"><label for="login-email">Email address<input class="field" id="login-email" name="email" type="email" autocomplete="email" required></label><button class="btn btn-green btn-block" type="submit">Email me a sign-in link</button></form><p class="note" id="auth-status" role="status">${esc(authMessage)}</p>`;
+    $("#loginbox").innerHTML = `<h1>Welcome to Sarat Gold Tea</h1><p style="margin-top:8px">Continue with your Google account to access your order.</p><button class="g-btn" type="button" data-a="google-login"><svg width="20" height="20" viewBox="0 0 48 48" aria-hidden="true"><path fill="#4285F4" d="M43.6 24.5c0-1.4-.1-2.8-.4-4.1H24v7.8h11a9.4 9.4 0 0 1-4.1 6.2v5.1h6.7c3.9-3.6 6-8.9 6-15z"/><path fill="#34A853" d="M24 44c5.5 0 10.1-1.8 13.5-4.8l-6.7-5.1c-1.8 1.2-4.1 1.9-6.8 1.9-5.2 0-9.6-3.5-11.2-8.2H5.9v5.2A20 20 0 0 0 24 44z"/><path fill="#FBBC05" d="M12.8 27.8a12 12 0 0 1 0-7.6V15H5.9a20 20 0 0 0 0 17.1z"/><path fill="#EA4335" d="M24 12.1c3 0 5.7 1 7.8 3.1l5.9-5.9A19.6 19.6 0 0 0 24 4 20 20 0 0 0 5.9 15l6.9 5.2c1.6-4.7 6-8.1 11.2-8.1z"/></svg>Continue with Google</button><p class="note" id="auth-status" role="status">${esc(authMessage)}</p>`;
     return;
   }
   $("#loginbox").innerHTML = `<h1>You’re signed in</h1><p style="margin-top:8px">Signed in as ${esc(user.email)}.</p><a class="btn btn-green btn-block" style="margin-top:24px" href="${next}">Continue</a><button class="btn btn-out btn-block" style="margin-top:12px" data-a="logout">Log out</button>`;
 }
-
-document.addEventListener("submit", async e => {
-  if (e.target.id !== "email-login") return;
-  e.preventDefault();
-  const email = new FormData(e.target).get("email").trim();
-  const status = $("#auth-status");
-  status.textContent = "Sending your sign-in link…";
-  const requestedNext = params.get("next");
-  const next = ["cart.html", "shop.html", "index.html"].includes(requestedNext) ? requestedNext : "cart.html";
-  const { error } = await supabase.auth.signInWithOtp({ email, options: { emailRedirectTo: `${location.origin}/login.html?next=${encodeURIComponent(next)}` } });
-  authMessage = error ? error.message : `Check ${email} for your sign-in link.`;
-  renderLogin();
-});
 
 /* ---------- events ---------- */
 document.addEventListener("click", e => {
