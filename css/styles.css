@@ -237,3 +237,12 @@ footer.ft{background:#10291f}.fg{padding-top:48px;padding-bottom:48px}.ft h3{fon
 .loader-line i{display:block;width:36%;height:100%;background:#bd8b32;animation:brew-progress 1.35s ease-in-out infinite}
 @keyframes brew-progress{0%{transform:translateX(-110%)}100%{transform:translateX(390%)}}
 @media(prefers-reduced-motion:reduce){.steam,.loader-line i{animation:none!important;opacity:.65}}
+@media(max-width:767px){
+  .announcement{padding:4px 10px;font-size:9px;letter-spacing:.1em}
+  .bar{height:60px;gap:8px}
+  .icons button{padding:8px}
+  .hero{padding-top:0}
+  .hero>.wrap{padding-top:22px;padding-bottom:38px}
+  .hero .cta{flex-direction:row;flex-wrap:nowrap;gap:8px;margin-top:24px}
+  .hero .cta .btn{flex:1 1 0;min-width:0;min-height:46px;padding-inline:8px;font-size:clamp(.58rem,2.6vw,.72rem);letter-spacing:.025em;white-space:nowrap}
+}
