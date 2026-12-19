@@ -89,7 +89,8 @@ function chrome() {
     <div class="fb"><div class="wrap"><p>© ${new Date().getFullYear()} ${SITE.company}. All rights reserved.</p><ul><li><a href="#privacy">Privacy Policy</a></li><li><a href="#terms">Terms and Conditions</a></li><li><a href="#refunds">Return and Refund Policy</a></li><li><a href="#shipping">Shipping Policy</a></li></ul></div></div></footer>
     <div id="drawer" aria-hidden="true"><div class="ov" data-a="closecart"></div><aside role="dialog" aria-label="Shopping cart"><div class="dh"><h2>Your cart</h2><button data-a="closecart" aria-label="Close cart">${ic("x", 22)}</button></div><div id="dbody" style="display:contents"></div></aside></div>
     <div id="modal" data-a="closemodal"><div class="mbox" role="dialog" aria-modal="true" aria-label="Log in"><button class="x" data-a="closemodal" aria-label="Close">${ic("x")}</button>${wordmark}<h2>Log in to continue</h2><p>Please log in to place your order.</p><a class="btn btn-green btn-block" href="login.html?next=shop.html">Continue with Google</a></div></div>
-    <div id="login-notice" role="status"><span>Welcome to Sarat Gold Tea</span><a href="login.html?next=shop.html">Log in</a><button type="button" data-a="dismisslogin" aria-label="Dismiss login notification">×</button></div>`r`n    <div id="toast" role="status"></div>
+    <div id="login-notice" role="status"><span>Welcome to Sarat Gold Tea</span><a href="login.html?next=shop.html">Log in</a><button type="button" data-a="dismisslogin" aria-label="Dismiss login notification">×</button></div>
+    <div id="toast" role="status"></div>
     <button class="back-top" data-a="top" aria-label="Back to top">${ic("up", 18)}</button>
     <div class="site-loader" id="site-loader" aria-label="Loading Sarat Gold Tea"><span class="loader-mark">S</span><span class="loader-line"></span></div>`);
 }
