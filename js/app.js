@@ -177,6 +177,7 @@ document.addEventListener("click", e => {
     add: () => { addItem(s); openCart(); },
     cart: openCart, closecart: closeCart,
     logout, acct: () => user ? logout() : goLogin("cart.html"),
+    "google-login": signInWithGoogle,
 
     inc: () => setQty(s, cart.find(l => l.slug === s).qty + 1), dec: () => setQty(s, cart.find(l => l.slug === s).qty - 1), rm: () => setQty(s, 0),
     checkout: () => { if (!user) { goLogin("cart.html"); return; } closeCart(); toast("Checkout is not built yet. This frontend is ready for payment integration."); },
