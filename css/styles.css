@@ -221,3 +221,19 @@ footer.ft{background:#10291f}.fg{padding-top:48px;padding-bottom:48px}.ft h3{fon
 
 .hero .btn-out-l{color:#173a2c;border-color:rgba(23,58,44,.55)}.hero .btn-out-l:hover{background:#173a2c;color:#f6f0e5}
 .hero .btn-out-l{color:#173a2c;border-color:rgba(23,58,44,.55)}.hero .btn-out-l:hover{background:#173a2c;color:#f6f0e5}
+/* A small tea ritual while the shop gets ready */
+.site-loader{gap:8px;background:#f6f0e5}
+.brew-scene{position:relative;width:132px;height:116px;margin-bottom:3px}
+.brew-cup{position:absolute;left:27px;bottom:19px;width:70px;height:48px;border:2px solid #173a2c;border-radius:5px 5px 21px 21px;background:linear-gradient(to bottom,#bd8b32 0 14%,#fffaf0 15% 100%);box-shadow:inset 0 -5px 0 rgba(189,139,50,.11)}
+.brew-cup:after{content:"";position:absolute;right:-20px;top:8px;width:18px;height:20px;border:2px solid #173a2c;border-left:0;border-radius:0 14px 14px 0}
+.brew-cup i{position:absolute;left:8px;right:8px;top:5px;height:3px;border-radius:50%;background:#87601f}
+.brew-saucer{position:absolute;left:17px;bottom:11px;width:94px;height:9px;border:2px solid #173a2c;border-top:0;border-radius:0 0 50% 50%}
+.steam{position:absolute;bottom:72px;width:10px;height:27px;border-left:2px solid #bd8b32;border-radius:50%;opacity:0;animation:tea-steam 1.7s ease-in-out infinite}
+.steam-one{left:45px}.steam-two{left:63px;animation-delay:.45s}.steam-three{left:80px;animation-delay:.9s}
+@keyframes tea-steam{0%{transform:translateY(12px) scaleX(.7);opacity:0}25%{opacity:.8}100%{transform:translateY(-18px) scaleX(1.35);opacity:0}}
+.loader-title{margin-top:1px;color:#173a2c;font-size:13px;letter-spacing:.22em}
+.loader-caption{color:#766c59;font-family:Fraunces,Georgia,serif;font-size:15px;font-style:italic}
+.loader-line{width:150px;height:2px;margin-top:9px;overflow:hidden;background:rgba(23,58,44,.13)}
+.loader-line i{display:block;width:36%;height:100%;background:#bd8b32;animation:brew-progress 1.35s ease-in-out infinite}
+@keyframes brew-progress{0%{transform:translateX(-110%)}100%{transform:translateX(390%)}}
+@media(prefers-reduced-motion:reduce){.steam,.loader-line i{animation:none!important;opacity:.65}}

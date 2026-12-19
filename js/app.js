@@ -92,7 +92,7 @@ function chrome() {
 
     <div id="toast" role="status"></div>
     <button class="back-top" data-a="top" aria-label="Back to top">${ic("up", 18)}</button>
-    <div class="site-loader" id="site-loader" aria-label="Loading Sarat Gold Tea"><span class="loader-mark">S</span><span class="loader-line"></span></div>`);
+    <div class="site-loader" id="site-loader" aria-label="Loading Sarat Gold Tea"><div class="brew-scene" aria-hidden="true"><span class="steam steam-one"></span><span class="steam steam-two"></span><span class="steam steam-three"></span><span class="brew-cup"><i></i></span><span class="brew-saucer"></span></div><strong class="loader-title">SARAT GOLD TEA</strong><span class="loader-caption">Steeping a little goodness...</span><span class="loader-line"><i></i></span></div>`);
 }
 const authFormStyle = `style="display:grid;gap:14px;margin-top:22px;text-align:left"`;
 
@@ -196,6 +196,7 @@ document.addEventListener("click", e => {
 document.addEventListener("keydown", e => { if (e.key === "Escape") closeCart(); });
 
 chrome();
+const loaderStartedAt = Date.now();
 if (page === "shop") {
   const qf = $("#q"); qf.value = params.get("q") || "";
   $("#sort").addEventListener("change", e => { shop.sort = e.target.value; renderShop(); });
@@ -227,6 +228,6 @@ if ("IntersectionObserver" in window && !window.matchMedia("(prefers-reduced-mot
 
 const backTop = $(".back-top");
 window.addEventListener("scroll", () => backTop.classList.toggle("shown", window.scrollY > 520), { passive: true });
-window.addEventListener("load", () => setTimeout(() => $("#site-loader").classList.add("loaded"), 220), { once: true });
-setTimeout(() => $("#site-loader").classList.add("loaded"), 1400);
+window.addEventListener("load", () => setTimeout(() => $("#site-loader").classList.add("loaded"), Math.max(0, 850 - (Date.now() - loaderStartedAt))), { once: true });
+setTimeout(() => $("#site-loader").classList.add("loaded"), 5000);
 })();
