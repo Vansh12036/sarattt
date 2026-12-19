@@ -218,3 +218,6 @@ footer.ft{background:#10291f}.fg{padding-top:48px;padding-bottom:48px}.ft h3{fon
 #toast{border-radius:2px}
 @media(max-width:767px){.wrap{width:min(100% - 36px,1180px)}.hero>.wrap{grid-template-columns:1fr}.hero{padding-top:46px}.hero-photo{height:clamp(330px,96vw,480px)}.feat{grid-template-columns:1fr 1fr}.feat>div:nth-child(2){border-right:0}.feat>div:nth-child(-n+2){border-bottom:1px solid #d8cfbd}.faqgrid{grid-template-columns:1fr}.about-intro:after{display:none}}
 @media(max-width:480px){.wrap{width:calc(100% - 32px)}.hero h1{font-size:clamp(3rem,14vw,4rem)}.cta{align-items:flex-start;flex-wrap:wrap}.feat>div{padding:20px 14px}.story{padding:28px 22px}}
+
+.hero .btn-out-l{color:#173a2c;border-color:rgba(23,58,44,.55)}.hero .btn-out-l:hover{background:#173a2c;color:#f6f0e5}
+.hero .btn-out-l{color:#173a2c;border-color:rgba(23,58,44,.55)}.hero .btn-out-l:hover{background:#173a2c;color:#f6f0e5}
