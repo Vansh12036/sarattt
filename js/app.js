@@ -88,8 +88,8 @@ function chrome() {
     </div></div></section>
     <div class="fb"><div class="wrap"><p>© ${new Date().getFullYear()} ${SITE.company}. All rights reserved.</p><ul><li><a href="#privacy">Privacy Policy</a></li><li><a href="#terms">Terms and Conditions</a></li><li><a href="#refunds">Return and Refund Policy</a></li><li><a href="#shipping">Shipping Policy</a></li></ul></div></div></footer>
     <div id="drawer" aria-hidden="true"><div class="ov" data-a="closecart"></div><aside role="dialog" aria-label="Shopping cart"><div class="dh"><h2>Your cart</h2><button data-a="closecart" aria-label="Close cart">${ic("x", 22)}</button></div><div id="dbody" style="display:contents"></div></aside></div>
-    <div id="modal" data-a="closemodal"><div class="mbox" role="dialog" aria-modal="true" aria-label="Log in"><button class="x" data-a="closemodal" aria-label="Close">${ic("x")}</button>${wordmark}<h2>Welcome to Sarat Gold Tea</h2><p>Log in to access your account, or keep browsing as a guest.</p><a class="btn btn-green btn-block" href="login.html?next=shop.html">Log in</a><button class="btn btn-out btn-block" style="margin-top:10px" data-a="closemodal">Continue browsing</button></div></div>
-    <div id="toast" role="status"></div>
+    <div id="modal" data-a="closemodal"><div class="mbox" role="dialog" aria-modal="true" aria-label="Log in"><button class="x" data-a="closemodal" aria-label="Close">${ic("x")}</button>${wordmark}<h2>Log in to continue</h2><p>Please log in to place your order.</p><a class="btn btn-green btn-block" href="login.html?next=shop.html">Continue with Google</a></div></div>
+    <div id="login-notice" role="status"><span>Welcome to Sarat Gold Tea</span><a href="login.html?next=shop.html">Log in</a><button type="button" data-a="dismisslogin" aria-label="Dismiss login notification">×</button></div>`r`n    <div id="toast" role="status"></div>
     <button class="back-top" data-a="top" aria-label="Back to top">${ic("up", 18)}</button>
     <div class="site-loader" id="site-loader" aria-label="Loading Sarat Gold Tea"><span class="loader-mark">S</span><span class="loader-line"></span></div>`);
 }
@@ -184,7 +184,7 @@ document.addEventListener("click", e => {
   const a = b.dataset.a, s = b.dataset.s, p = find(s);
   const go = {
     add: () => { addItem(s); openCart(); },
-    cart: openCart, closecart: closeCart, closemodal: () => { $("#modal").classList.remove("open"); },
+    cart: openCart, closecart: closeCart, closemodal: () => { $("#modal").classList.remove("open"); }, dismisslogin: () => { $("#login-notice").classList.remove("shown"); },
     logout, acct: () => user ? logout() : (location.href = "login.html?next=shop.html"),
     "google-login": signInWithGoogle,
     inc: () => setQty(s, cart.find(l => l.slug === s).qty + 1), dec: () => setQty(s, cart.find(l => l.slug === s).qty - 1), rm: () => setQty(s, 0),
@@ -227,7 +227,7 @@ async function start() {
     try {
       if (!sessionStorage.getItem("sarat-login-prompt-seen")) {
         sessionStorage.setItem("sarat-login-prompt-seen", "1");
-        setTimeout(() => $("#modal").classList.add("open"), 700);
+        setTimeout(() => $("#login-notice").classList.add("shown"), 700);
       }
     } catch {}
   }
