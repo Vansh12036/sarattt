@@ -36,13 +36,7 @@ const toast = msg => { const t = $("#toast"); t.textContent = msg; t.classList.a
 function addItem(slug, qty = 1) { const l = cart.find(x => x.slug === slug); l ? l.qty = Math.min(99, l.qty + qty) : cart.push({ slug, qty }); changed(); }
 function setQty(slug, q) { const l = cart.find(x => x.slug === slug); if (!l) return; if (q < 1) cart = cart.filter(x => x !== l); else l.qty = Math.min(99, q); changed(); }
 function logout() { if (supabase) supabase.auth.signOut(); user = null; changed(); }
-async function signInWithGoogle() {
-  if (!supabase) { authMessage = "Sign-in is unavailable. Please reload and try again."; renderLogin(); return; }
-  const { error } = await supabase.auth.signInWithOAuth({ provider: "google", options: { redirectTo: `${location.origin}/login.html` } });
-  if (error) { authMessage = error.message; renderLogin(); }
-}
-function profileComplete() { const m = user?.user_metadata || {}; return Boolean(m.full_name && m.contact_number && m.pincode); }
-function goLogin() { location.href = "login.html?next=shop.html"; }
+function goLogin(next = "cart.html") { location.href = `login.html?next=${encodeURIComponent(next)}`; }
 const openCart = () => $("#drawer").classList.add("open");
 const closeCart = () => $("#drawer").classList.remove("open");
 
@@ -88,8 +82,7 @@ function chrome() {
     </div></div></section>
     <div class="fb"><div class="wrap"><p>© ${new Date().getFullYear()} ${SITE.company}. All rights reserved.</p><ul><li><a href="#privacy">Privacy Policy</a></li><li><a href="#terms">Terms and Conditions</a></li><li><a href="#refunds">Return and Refund Policy</a></li><li><a href="#shipping">Shipping Policy</a></li></ul></div></div></footer>
     <div id="drawer" aria-hidden="true"><div class="ov" data-a="closecart"></div><aside role="dialog" aria-label="Shopping cart"><div class="dh"><h2>Your cart</h2><button data-a="closecart" aria-label="Close cart">${ic("x", 22)}</button></div><div id="dbody" style="display:contents"></div></aside></div>
-    <div id="modal" data-a="closemodal"><div class="mbox" role="dialog" aria-modal="true" aria-label="Log in"><button class="x" data-a="closemodal" aria-label="Close">${ic("x")}</button>${wordmark}<h2>Log in to continue</h2><p>Please log in to place your order.</p><a class="btn btn-green btn-block" href="login.html?next=shop.html">Continue with Google</a></div></div>
-    <div id="login-notice" role="status"><span>Welcome to Sarat Gold Tea</span><a href="login.html?next=shop.html">Log in</a><button type="button" data-a="dismisslogin" aria-label="Dismiss login notification">×</button></div>
+
     <div id="toast" role="status"></div>
     <button class="back-top" data-a="top" aria-label="Back to top">${ic("up", 18)}</button>
     <div class="site-loader" id="site-loader" aria-label="Loading Sarat Gold Tea"><span class="loader-mark">S</span><span class="loader-line"></span></div>`);
@@ -159,37 +152,40 @@ function renderCart() {
 }
 
 function renderLogin() {
-  const m = user?.user_metadata || {};
-  if (!supabase) { $("#loginbox").innerHTML = `<h1>Login unavailable</h1><p>Supabase could not be loaded. Check your internet connection and reload.</p>`; return; }
-  if (!user) { $("#loginbox").innerHTML = `<h1>Welcome to Sarat Gold Tea</h1><p style="margin-top:8px">Choose a Google account to continue.</p><button class="g-btn" type="button" data-a="google-login"><svg width="20" height="20" viewBox="0 0 48 48" aria-hidden="true"><path fill="#EA4335" d="M24 9.5c3.5 0 6.6 1.2 9.1 3.6l6.8-6.8C35.8 2.4 30.3 0 24 0 14.6 0 6.5 5.4 2.6 13.2l7.9 6.1C12.4 13.6 17.7 9.5 24 9.5z"/><path fill="#4285F4" d="M46.5 24.5c0-1.6-.1-3.1-.4-4.5H24v9h12.7c-.6 3-2.3 5.5-4.8 7.2l7.5 5.8c4.4-4.1 7.1-10.1 7.1-17.5z"/><path fill="#FBBC05" d="M10.5 28.7a14.5 14.5 0 0 1 0-9.4l-7.9-6.1a24 24 0 0 0 0 21.6z"/><path fill="#34A853" d="M24 48c6.5 0 11.9-2.1 15.9-5.8l-7.5-5.8c-2.1 1.4-4.9 2.3-8.4 2.3-6.3 0-11.6-4.1-13.5-9.8l-7.9 6.1C6.5 42.6 14.6 48 24 48z"/></svg>Continue with Google</button><p class="note" id="auth-status" role="status">${esc(authMessage)}</p>`; return; }
-  if (!profileComplete()) { $("#loginbox").innerHTML = `<h1>Complete your profile</h1><p style="margin-top:8px">Verified as ${esc(user.email)}. Add your details to continue.</p><form id="profile-form" ${authFormStyle}><label>Full name<input class="field" name="full_name" autocomplete="name" required value="${esc(m.full_name)}"></label><label>Contact number<input class="field" type="tel" name="contact_number" autocomplete="tel" inputmode="tel" pattern="[0-9+() -]{10,15}" required value="${esc(m.contact_number)}"></label><label>City PIN code<input class="field" name="pincode" inputmode="numeric" pattern="[0-9]{6}" maxlength="6" required value="${esc(m.pincode)}"></label><button class="btn btn-green btn-block" type="submit">Save and continue</button></form><p class="note" id="auth-status" role="status">${esc(authMessage)}</p><button class="btn btn-out btn-block" data-a="logout">Log out</button>`; return; }
-  const next = params.get("next") === "shop.html" ? "shop.html" : "shop.html";
-  $("#loginbox").innerHTML = `<h1>You’re all set, ${esc(m.full_name)}.</h1><p style="margin-top:8px">Your email is verified and profile is saved.</p><a class="btn btn-green btn-block" style="margin-top:24px" href="${next}">Continue</a><button class="btn btn-out btn-block" style="margin-top:12px" data-a="logout">Log out</button>`;
+  if (!supabase) { $("#loginbox").innerHTML = `<h1>Login unavailable</h1><p>Sign-in is unavailable right now. Please reload and try again.</p>`; return; }
+  const requestedNext = params.get("next");
+  const next = ["cart.html", "shop.html", "index.html"].includes(requestedNext) ? requestedNext : "cart.html";
+  if (!user) {
+    $("#loginbox").innerHTML = `<h1>Welcome to Sarat Gold Tea</h1><p style="margin-top:8px">Enter your email and we’ll send you a secure sign-in link.</p><form id="email-login" style="display:grid;gap:14px;margin-top:22px;text-align:left"><label for="login-email">Email address<input class="field" id="login-email" name="email" type="email" autocomplete="email" required></label><button class="btn btn-green btn-block" type="submit">Email me a sign-in link</button></form><p class="note" id="auth-status" role="status">${esc(authMessage)}</p>`;
+    return;
+  }
+  $("#loginbox").innerHTML = `<h1>You’re signed in</h1><p style="margin-top:8px">Signed in as ${esc(user.email)}.</p><a class="btn btn-green btn-block" style="margin-top:24px" href="${next}">Continue</a><button class="btn btn-out btn-block" style="margin-top:12px" data-a="logout">Log out</button>`;
 }
 
 document.addEventListener("submit", async e => {
-  if (e.target.id === "profile-form") {
-    e.preventDefault(); const d = Object.fromEntries(new FormData(e.target)); const status = $("#auth-status"); status.textContent = "Saving your details…";
-    const profile = { id: user.id, full_name: d.full_name.trim(), contact_number: d.contact_number.trim(), pincode: d.pincode.trim(), updated_at: new Date().toISOString() };
-    const { error: profileError } = await supabase.from("profiles").upsert(profile, { onConflict: "id" });
-    if (profileError) { authMessage = `Could not save your profile to the database: ${profileError.message}. Please contact support.`; renderLogin(); return; }
-    const { data, error } = await supabase.auth.updateUser({ data: { full_name: profile.full_name, contact_number: profile.contact_number, pincode: profile.pincode } });
-    if (error) { authMessage = error.message; } else { user = data.user; authMessage = ""; }
-    renderLogin();
-  }
+  if (e.target.id !== "email-login") return;
+  e.preventDefault();
+  const email = new FormData(e.target).get("email").trim();
+  const status = $("#auth-status");
+  status.textContent = "Sending your sign-in link…";
+  const requestedNext = params.get("next");
+  const next = ["cart.html", "shop.html", "index.html"].includes(requestedNext) ? requestedNext : "cart.html";
+  const { error } = await supabase.auth.signInWithOtp({ email, options: { emailRedirectTo: `${location.origin}/login.html?next=${encodeURIComponent(next)}` } });
+  authMessage = error ? error.message : `Check ${email} for your sign-in link.`;
+  renderLogin();
 });
 
 /* ---------- events ---------- */
 document.addEventListener("click", e => {
-  const b = e.target.closest("[data-a]"); if (!b || (b.id === "modal" && e.target !== b)) return;
+  const b = e.target.closest("[data-a]"); if (!b) return;
   const a = b.dataset.a, s = b.dataset.s, p = find(s);
   const go = {
     add: () => { addItem(s); openCart(); },
-    cart: openCart, closecart: closeCart, closemodal: () => { $("#modal").classList.remove("open"); }, dismisslogin: () => { $("#login-notice").classList.remove("shown"); },
-    logout, acct: () => user ? logout() : (location.href = "login.html?next=shop.html"),
-    "google-login": signInWithGoogle,
+    cart: openCart, closecart: closeCart,
+    logout, acct: () => user ? logout() : goLogin("cart.html"),
+
     inc: () => setQty(s, cart.find(l => l.slug === s).qty + 1), dec: () => setQty(s, cart.find(l => l.slug === s).qty - 1), rm: () => setQty(s, 0),
-    checkout: () => requireLogin(() => { closeCart(); toast("Checkout is not built yet. This frontend is ready for payment integration."); }),
+    checkout: () => { if (!user) { goLogin("cart.html"); return; } closeCart(); toast("Checkout is not built yet. This frontend is ready for payment integration."); },
     menu: () => { const o = $("#mobnav").classList.toggle("open"); b.setAttribute("aria-expanded", o); },
     top: () => window.scrollTo({ top: 0, behavior: "smooth" }),
     search: () => { $("#searchbar").classList.toggle("open"); $("#searchbar input").focus(); },
@@ -197,12 +193,12 @@ document.addEventListener("click", e => {
     "pack-prev": () => showPack(packagingIndex - 1), "pack-next": () => showPack(packagingIndex + 1), "pack-dot": () => showPack(+b.dataset.i),
     pinc: () => { pd.qty = Math.min(99, pd.qty + 1); renderProduct(); }, pdec: () => { pd.qty = Math.max(1, pd.qty - 1); renderProduct(); },
     padd: () => { addItem(s, pd.qty); openCart(); },
-    buy: () => requireLogin(() => { addItem(s, pd.qty); location.href = "cart.html"; }),
+    buy: () => { addItem(s, pd.qty); if (!user) goLogin("cart.html"); else location.href = "cart.html"; },
     cat: () => { shop.cat = s; renderShop(); }, filt: () => { const o = $("#filters").classList.toggle("open"); b.setAttribute("aria-expanded", o); }
   };
   go[a] && go[a]();
 });
-document.addEventListener("keydown", e => { if (e.key === "Escape") { closeCart(); $("#modal").classList.remove("open"); } });
+document.addEventListener("keydown", e => { if (e.key === "Escape") closeCart(); });
 
 chrome();
 if (page === "shop") {
@@ -222,16 +218,8 @@ async function start() {
     user = data.session?.user || null;
     supabase.auth.onAuthStateChange((_event, session) => { user = session?.user || null; if (page === "login") renderLogin(); });
   }
-  if (page === "shop" && (!user || !profileComplete())) { goLogin(); return; }
   render();
-  if (page !== "login" && !user) {
-    try {
-      if (!sessionStorage.getItem("sarat-login-notice-seen")) {
-        sessionStorage.setItem("sarat-login-notice-seen", "1");
-        setTimeout(() => $("#login-notice").classList.add("shown"), 700);
-      }
-    } catch {}
-  }
+
 }
 start();
 const revealTargets = document.querySelectorAll("main section:not(.hero), .card");
@@ -247,4 +235,3 @@ window.addEventListener("scroll", () => backTop.classList.toggle("shown", window
 window.addEventListener("load", () => setTimeout(() => $("#site-loader").classList.add("loaded"), 220), { once: true });
 setTimeout(() => $("#site-loader").classList.add("loaded"), 1400);
 })();
-
