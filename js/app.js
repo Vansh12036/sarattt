@@ -20,7 +20,7 @@ const productVisual = (p, cls = "") => p.image
   ? `<img${cls ? ` class="${cls}"` : ""} src="${p.image}" alt="${p.name} ${p.weight} pack" loading="lazy" decoding="async">`
   : `<div class="image-needed" role="img" aria-label="Product photo needed for ${p.name} ${p.weight}"><span>Product photo needed</span><small>${p.weight}</small></div>`;
 const find = s => PRODUCTS.find(p => p.slug === s);
-const BULK_FORMATS = [{ value: "96 × 250 g pouches", label: "96 packs × 250 g" }, { value: "48 × 500 g pouches", label: "48 packs × 500 g" }, { value: "24 × 1 kg pouches", label: "24 packs × 1 kg" }];
+const BULK_FORMATS = [{ value: "24 × 1 kg pouches", label: "24 packs × 1 kg" }, { value: "96 × 250 g pouches", label: "96 packs × 250 g" }, { value: "48 × 500 g pouches", label: "48 packs × 500 g" }];
 const load = (k, d) => { try { const v = JSON.parse(localStorage.getItem(k)); return v ?? d; } catch { return d; } };
 const store = (k, v) => { try { v === null ? localStorage.removeItem(k) : localStorage.setItem(k, JSON.stringify(v)); } catch {} };
 
