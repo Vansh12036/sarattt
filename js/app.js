@@ -69,7 +69,7 @@ const cardHTML = p => `<article class="card" data-slug="${p.slug}"><a class="im"
 function chrome() {
   const links = [["index.html", "Home", "home"], ["shop.html", "Shop", "shop"], ["about.html", "About Us", "about"], ["contact.html", "Contact Us", "contact"]];
   const nav = links.map(l => `<a href="${l[0]}" class="${l[2] === page || (page === "product" && l[2] === "shop") ? "on" : ""}">${l[1]}</a>`).join("");
-  document.body.insertAdjacentHTML("afterbegin", `<header class="top"><div class="announcement">Bringing Quality and Happiness to Every Cup.</div><div class="wrap bar">
+  document.body.insertAdjacentHTML("afterbegin", `<header class="top"><div class="announcement" aria-label="Sarat Gold Tea updates" aria-live="off"><div class="announcement-track"><div class="announcement-group"><span>Bringing Quality and Happiness to Every Cup.</span><i aria-hidden="true"></i><span>1 kg pack · ₹388 (MRP ₹440)</span><i aria-hidden="true"></i><span>2 × 1 kg · ₹739 with free shipping</span><i aria-hidden="true"></i></div><div class="announcement-group" aria-hidden="true"><span>Bringing Quality and Happiness to Every Cup.</span><i aria-hidden="true"></i><span>1 kg pack · ₹388 (MRP ₹440)</span><i aria-hidden="true"></i><span>2 × 1 kg · ₹739 with free shipping</span><i aria-hidden="true"></i></div></div></div></div><div class="wrap bar">
     <a class="logo" href="index.html" aria-label="Sarat Gold Tea home">${wordmark}</a>
     <nav class="nav" aria-label="Main">${nav}</nav>
     <div class="icons"><button data-a="search" aria-label="Search products">${ic("search")}</button>
