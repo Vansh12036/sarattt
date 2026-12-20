@@ -12,6 +12,7 @@ const P = {
 };
 const ic = (n, s = 20) => `<svg width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${P[n]}</svg>`;
 const money = p => p === null ? "Price coming soon" : new Intl.NumberFormat("en-IN", { style: "currency", currency: "INR", maximumFractionDigits: 0 }).format(p);
+const priceHTML = p => p.price === null ? money(null) : `${money(p.price)}${p.mrp && p.mrp > p.price ? ` <del>${money(p.mrp)}</del><span class="discount-badge">${Math.round((p.mrp - p.price) / p.mrp * 100)}% OFF</span>` : ""}`;
 const esc = v => String(v ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
 const wordmark = `<span class="wordmark"><span>SARAT</span><small>GOLD TEA</small></span>`;
 const supabase = window.supabase?.createClient("https://wyjizhrrggqgekulubra.supabase.co", "sb_publishable_W1Thztzue04x9EClfLf8qw_fy_T0dkJ");
@@ -29,8 +30,8 @@ const page = document.body.dataset.page;
 const params = new URLSearchParams(location.search);
 
 const count = () => cart.reduce((n, l) => n + l.qty, 0);
-const originalSubtotal = () => { let t = 0; for (const l of cart) { const p = find(l.slug); if (p.price === null) return null; t += p.price * l.qty; } return t; };
-const offerDiscount = () => { const l = cart.find(x => x.slug === "sarat-gold-tea-1kg"); return l ? Math.floor(l.qty / 2) * 141 : 0; };
+const originalSubtotal = () => { let t = 0; for (const l of cart) { const p = find(l.slug); const regularPrice = p.mrp ?? p.price; if (regularPrice === null) return null; t += regularPrice * l.qty; } return t; };
+const offerDiscount = () => { const l = cart.find(x => x.slug === "sarat-gold-tea-1kg"); return l ? Math.floor(l.qty / 2) * 141 + (l.qty % 2) * 52 : 0; };
 const subtotal = () => { const t = originalSubtotal(); return t === null ? null : t - offerDiscount(); };
 const platformFee = () => cart.length ? 10 : 0;
 const total = () => { const t = subtotal(); return t === null ? null : t + platformFee(); };
@@ -59,10 +60,10 @@ const linesHTML = () => `<ul class="lines">${cart.map(l => { const p = find(l.sl
   <div class="in"><div class="t"><div><b>${p.name}</b><small>${p.weight}</small></div>
   <button class="rm" data-a="rm" data-s="${p.slug}" aria-label="Remove ${p.weight} pack">${ic("trash", 18)}</button></div>
   <div class="b"><div class="qty"><button data-a="dec" data-s="${p.slug}" aria-label="Decrease quantity">${ic("minus", 14)}</button><span>${l.qty}</span><button data-a="inc" data-s="${p.slug}" aria-label="Increase quantity">${ic("plus", 14)}</button></div>
-  <strong>${p.price === null ? money(null) : money(p.price * l.qty - (p.slug === "sarat-gold-tea-1kg" ? Math.floor(l.qty / 2) * 141 : 0))}</strong></div></div></li>`; }).join("")}</ul>`;
+  <strong>${p.price === null ? money(null) : money(p.price * l.qty - (p.slug === "sarat-gold-tea-1kg" ? Math.floor(l.qty / 2) * 37 : 0))}</strong></div></div></li>`; }).join("")}</ul>`;
 
 const cardHTML = p => `<article class="card" data-slug="${p.slug}"><a class="im" href="product.html?slug=${p.slug}">${productVisual(p)}</a>
-  <div class="bd"><h3>${p.name}</h3><p class="w">${p.weight}</p><p class="s">${p.short}</p><p class="pr">${money(p.price)}</p>
+  <div class="bd"><h3>${p.name}</h3><p class="w">${p.weight}</p><p class="s">${p.short}</p><p class="pr">${priceHTML(p)}</p>
   <div class="acts"><button class="btn btn-green" data-a="add" data-s="${p.slug}">${ic("bag", 16)}Add to Cart</button><a class="btn btn-out" href="product.html?slug=${p.slug}">View Details</a></div></div></article>`;
 
 function chrome() {
@@ -151,7 +152,7 @@ function renderProduct() {
   $("#pd").dataset.slug = p.slug;
   $("#crumb").innerHTML = `<a href="shop.html">Shop</a> / <span style="color:var(--forest)">${p.weight}</span>`;
   $("#pd").innerHTML = `<div>${p.gallery.length ? `<img class="main" src="${p.gallery[pd.img]}" alt="${p.name} ${p.weight} pack"><div class="thumbs">${p.gallery.map((g, i) => `<button data-a="thumb" data-i="${i}" aria-pressed="${pd.img === i}" aria-label="Show image ${i + 1}"><img src="${g}" alt=""></button>`).join("")}</div>` : productVisual(p, "main")}</div>
-  <div><h1>${p.name}</h1><p class="w">${p.weight}</p><p class="pr">${money(p.price)}</p><p class="d">${p.description}</p>
+  <div><h1>${p.name}</h1><p class="w">${p.weight}</p><p class="pr">${priceHTML(p)}</p><p class="d">${p.description}</p>
   <div class="row"><b style="color:var(--forest)">Quantity</b><div class="qty"><button data-a="pdec" aria-label="Decrease quantity">${ic("minus", 16)}</button><span>${pd.qty}</span><button data-a="pinc" aria-label="Increase quantity">${ic("plus", 16)}</button></div></div>
   <div class="two"><button class="btn btn-green" data-a="padd" data-s="${p.slug}">Add to Cart</button><button class="btn btn-gold" data-a="buy" data-s="${p.slug}" ${p.price === null ? "disabled" : ""}>Buy Now</button></div>${p.price === null ? '<p class="price-note">Price is not set yet. Add to cart is available; checkout needs confirmed pricing.</p>' : ""}</div>`;
 }
@@ -162,7 +163,7 @@ function renderCart() {
   const discount = offerDiscount();
   const due = total();
   const amount = value => value === null ? "To be confirmed" : money(value);
-  $("#cartbox").innerHTML = cart.length ? `<div class="wrap cartgrid"><div class="panel">${linesHTML()}</div><aside class="sum"><h2>Order summary</h2><dl><div><dt>Regular price</dt><dd>${amount(raw)}</dd></div>${discount ? `<div class="offer-saving"><dt>Two-pack offer</dt><dd>−${money(discount)}</dd></div>` : ""}<div><dt>Items subtotal</dt><dd><b>${amount(st)}</b></dd></div><div><dt>Platform fee</dt><dd>${money(platformFee())}</dd></div><div><dt>Shipping</dt><dd>Free</dd></div><div class="cart-total"><dt>Total</dt><dd><b>${amount(due)}</b></dd></div></dl><button class="btn btn-gold btn-block" data-a="checkout">Proceed to Checkout</button>${user ? "" : '<p class="note">Sign in with Google to continue.</p>'}</aside></div>`
+  $("#cartbox").innerHTML = cart.length ? `<div class="wrap cartgrid"><div class="panel">${linesHTML()}</div><aside class="sum"><h2>Order summary</h2><dl><div><dt>Regular price</dt><dd>${amount(raw)}</dd></div>${discount ? `<div class="offer-saving"><dt>Discounts</dt><dd>−${money(discount)}</dd></div>` : ""}<div><dt>Items subtotal</dt><dd><b>${amount(st)}</b></dd></div><div><dt>Platform fee</dt><dd>${money(platformFee())}</dd></div><div><dt>Shipping</dt><dd>Free</dd></div><div class="cart-total"><dt>Total</dt><dd><b>${amount(due)}</b></dd></div></dl><button class="btn btn-gold btn-block" data-a="checkout">Proceed to Checkout</button>${user ? "" : '<p class="note">Sign in with Google to continue.</p>'}</aside></div>`
     : `<div class="wrap"><div class="emptybox">${ic("bag", 44)}<p>Your cart is empty.</p><a class="btn btn-green" href="shop.html">Browse tea</a></div></div>`;
 }
 
