@@ -16,5 +16,5 @@ const PRODUCTS = [
   { slug: "sarat-gold-tea-1kg", name: "Sarat Gold Tea", weight: "1 kg", category: "Retail Packs", price: 388, mrp: 440,
     short: "Our family pack for everyday chai.", description: "Sarat Gold Tea in a 1 kg pack. Enjoy a rich cup of chai at home.", image: "assets/products/sarat-1kg-front.png", gallery: ["assets/products/sarat-1kg-front.png", "assets/products/sarat-1kg-ziplock.png", LIFESTYLE] },
   { slug: "sarat-gold-tea-24kg-bulk", name: "Sarat Gold Tea", weight: "24 kg Bulk Pack", category: "Bulk Packs", price: 8594, mrp: 10560,
-    short: "Bulk pack for business enquiries.", description: "Sarat Gold Tea bulk pack. Contact V.K. Trading Company for confirmed pack details and availability.", image: "assets/products/sarat-24kg-bulk-pack.jpeg", gallery: ["assets/products/sarat-24kg-bulk-pack.jpeg"] }
+    short: "24 kg bulk order available in 250 g, 500 g and 1 kg pouches.", description: "The 24 kg bulk order is available in 250 g, 500 g and 1 kg pouches. Contact V.K. Trading Company to confirm your preferred pack mix and availability.", image: "assets/products/sarat-24kg-bulk-pack.jpeg", gallery: ["assets/products/sarat-24kg-bulk-pack.jpeg"] }
 ];
