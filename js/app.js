@@ -29,7 +29,11 @@ const page = document.body.dataset.page;
 const params = new URLSearchParams(location.search);
 
 const count = () => cart.reduce((n, l) => n + l.qty, 0);
-const subtotal = () => { let t = 0; for (const l of cart) { const p = find(l.slug); if (p.price === null) return null; t += p.price * l.qty; } return t; };
+const originalSubtotal = () => { let t = 0; for (const l of cart) { const p = find(l.slug); if (p.price === null) return null; t += p.price * l.qty; } return t; };
+const offerDiscount = () => { const l = cart.find(x => x.slug === "sarat-gold-tea-1kg"); return l ? Math.floor(l.qty / 2) * 141 : 0; };
+const subtotal = () => { const t = originalSubtotal(); return t === null ? null : t - offerDiscount(); };
+const platformFee = () => cart.length ? 10 : 0;
+const total = () => { const t = subtotal(); return t === null ? null : t + platformFee(); };
 const toast = msg => { const t = $("#toast"); t.textContent = msg; t.classList.add("show"); clearTimeout(toast.id); toast.id = setTimeout(() => t.classList.remove("show"), 2600); };
 
 /* ---------- cart + auth actions ---------- */
@@ -55,7 +59,7 @@ const linesHTML = () => `<ul class="lines">${cart.map(l => { const p = find(l.sl
   <div class="in"><div class="t"><div><b>${p.name}</b><small>${p.weight}</small></div>
   <button class="rm" data-a="rm" data-s="${p.slug}" aria-label="Remove ${p.weight} pack">${ic("trash", 18)}</button></div>
   <div class="b"><div class="qty"><button data-a="dec" data-s="${p.slug}" aria-label="Decrease quantity">${ic("minus", 14)}</button><span>${l.qty}</span><button data-a="inc" data-s="${p.slug}" aria-label="Increase quantity">${ic("plus", 14)}</button></div>
-  <strong>${p.price === null ? money(null) : money(p.price * l.qty)}</strong></div></div></li>`; }).join("")}</ul>`;
+  <strong>${p.price === null ? money(null) : money(p.price * l.qty - (p.slug === "sarat-gold-tea-1kg" ? Math.floor(l.qty / 2) * 141 : 0))}</strong></div></div></li>`; }).join("")}</ul>`;
 
 const cardHTML = p => `<article class="card" data-slug="${p.slug}"><a class="im" href="product.html?slug=${p.slug}">${productVisual(p)}</a>
   <div class="bd"><h3>${p.name}</h3><p class="w">${p.weight}</p><p class="s">${p.short}</p><p class="pr">${money(p.price)}</p>
@@ -122,8 +126,8 @@ function startPackRotation() {
 function render() {
   $("#badge").textContent = count() || "";
   $("#mobacct").textContent = user ? "Log out" : "Log in";
-  const st = subtotal();
-  $("#dbody").innerHTML = cart.length ? `<div class="db">${linesHTML()}</div><div class="df"><div class="tot"><span>Subtotal</span><span>${st === null ? "To be confirmed" : money(st)}</span></div><p>Shipping is calculated at checkout.</p><button class="btn btn-gold btn-block" data-a="checkout">Proceed to Checkout</button><a class="btn btn-out btn-block" href="cart.html">View full cart</a></div>`
+  const due = total();
+  $("#dbody").innerHTML = cart.length ? `<div class="db">${linesHTML()}</div><div class="df"><div class="tot"><span>Estimated total</span><span>${due === null ? "To be confirmed" : money(due)}</span></div><p>Free shipping · includes ${money(10)} platform fee at checkout.</p><button class="btn btn-gold btn-block" data-a="checkout">Proceed to Checkout</button><a class="btn btn-out btn-block" href="cart.html">View full cart</a></div>`
     : `<div class="dempty">${ic("bag", 40)}<p>Your cart is empty. Add a pack to get started.</p><a class="btn btn-green" href="shop.html">Browse tea</a></div>`;
   if (page === "home" && $("#grid")) $("#grid").innerHTML = PRODUCTS.map(cardHTML).join("");
   if (page === "shop") renderShop();
@@ -154,7 +158,11 @@ function renderProduct() {
 
 function renderCart() {
   const st = subtotal();
-  $("#cartbox").innerHTML = cart.length ? `<div class="wrap cartgrid"><div class="panel">${linesHTML()}</div><aside class="sum"><h2>Order summary</h2><dl><div><dt>Subtotal</dt><dd><b>${st === null ? "To be confirmed" : money(st)}</b></dd></div><div><dt>Estimated shipping</dt><dd style="opacity:.7">Calculated at checkout</dd></div></dl><button class="btn btn-gold btn-block" data-a="checkout">Proceed to Checkout</button>${user ? "" : '<p class="note">You will be asked to log in first.</p>'}</aside></div>`
+  const raw = originalSubtotal();
+  const discount = offerDiscount();
+  const due = total();
+  const amount = value => value === null ? "To be confirmed" : money(value);
+  $("#cartbox").innerHTML = cart.length ? `<div class="wrap cartgrid"><div class="panel">${linesHTML()}</div><aside class="sum"><h2>Order summary</h2><dl><div><dt>Regular price</dt><dd>${amount(raw)}</dd></div>${discount ? `<div class="offer-saving"><dt>Two-pack offer</dt><dd>−${money(discount)}</dd></div>` : ""}<div><dt>Items subtotal</dt><dd><b>${amount(st)}</b></dd></div><div><dt>Platform fee</dt><dd>${money(platformFee())}</dd></div><div><dt>Shipping</dt><dd>Free</dd></div><div class="cart-total"><dt>Total</dt><dd><b>${amount(due)}</b></dd></div></dl><button class="btn btn-gold btn-block" data-a="checkout">Proceed to Checkout</button>${user ? "" : '<p class="note">Sign in with Google to continue.</p>'}</aside></div>`
     : `<div class="wrap"><div class="emptybox">${ic("bag", 44)}<p>Your cart is empty.</p><a class="btn btn-green" href="shop.html">Browse tea</a></div></div>`;
 }
 
@@ -175,6 +183,7 @@ document.addEventListener("click", e => {
   const a = b.dataset.a, s = b.dataset.s, p = find(s);
   const go = {
     add: () => { addItem(s); openCart(); },
+    "offer-add": () => { addItem("sarat-gold-tea-1kg", 2); openCart(); },
     cart: openCart, closecart: closeCart,
     logout, acct: () => user ? logout() : goLogin("cart.html"),
     "google-login": signInWithGoogle,
