@@ -31,7 +31,7 @@ const params = new URLSearchParams(location.search);
 
 const count = () => cart.reduce((n, l) => n + l.qty, 0);
 const originalSubtotal = () => { let t = 0; for (const l of cart) { const p = find(l.slug); const regularPrice = p.mrp ?? p.price; if (regularPrice === null) return null; t += regularPrice * l.qty; } return t; };
-const offerDiscount = () => { const l = cart.find(x => x.slug === "sarat-gold-tea-1kg"); return l ? Math.floor(l.qty / 2) * 141 + (l.qty % 2) * 52 : 0; };
+const offerDiscount = () => cart.reduce((discount, l) => { const p = find(l.slug); return discount + (p.price === null ? 0 : Math.max(0, (p.mrp ?? p.price) - p.price) * l.qty); }, 0) + Math.floor((cart.find(x => x.slug === "sarat-gold-tea-1kg")?.qty || 0) / 2) * 37;
 const subtotal = () => { const t = originalSubtotal(); return t === null ? null : t - offerDiscount(); };
 const platformFee = () => cart.length ? 10 : 0;
 const total = () => { const t = subtotal(); return t === null ? null : t + platformFee(); };
