@@ -20,10 +20,11 @@ const productVisual = (p, cls = "") => p.image
   ? `<img${cls ? ` class="${cls}"` : ""} src="${p.image}" alt="${p.name} ${p.weight} pack" loading="lazy" decoding="async">`
   : `<div class="image-needed" role="img" aria-label="Product photo needed for ${p.name} ${p.weight}"><span>Product photo needed</span><small>${p.weight}</small></div>`;
 const find = s => PRODUCTS.find(p => p.slug === s);
+const BULK_FORMATS = [{ value: "96 × 250 g pouches", label: "96 packs × 250 g" }, { value: "48 × 500 g pouches", label: "48 packs × 500 g" }, { value: "24 × 1 kg pouches", label: "24 packs × 1 kg" }];
 const load = (k, d) => { try { const v = JSON.parse(localStorage.getItem(k)); return v ?? d; } catch { return d; } };
 const store = (k, v) => { try { v === null ? localStorage.removeItem(k) : localStorage.setItem(k, JSON.stringify(v)); } catch {} };
 
-let cart = load("sarat-gold-cart", []).filter(l => find(l.slug));
+let cart = load("sarat-gold-cart", []).filter(l => find(l.slug)).map(l => ({ ...l, format: l.format || (l.slug === "sarat-gold-tea-24kg-bulk" ? BULK_FORMATS[0].value : "") }));
 let user = null;
 let authMessage = "";
 const page = document.body.dataset.page;
@@ -38,8 +39,8 @@ const total = () => { const t = subtotal(); return t === null ? null : t + platf
 const toast = msg => { const t = $("#toast"); t.textContent = msg; t.classList.add("show"); clearTimeout(toast.id); toast.id = setTimeout(() => t.classList.remove("show"), 2600); };
 
 /* ---------- cart + auth actions ---------- */
-function addItem(slug, qty = 1) { const l = cart.find(x => x.slug === slug); l ? l.qty = Math.min(99, l.qty + qty) : cart.push({ slug, qty }); changed(); }
-function setQty(slug, q) { const l = cart.find(x => x.slug === slug); if (!l) return; if (q < 1) cart = cart.filter(x => x !== l); else l.qty = Math.min(99, q); changed(); }
+function addItem(slug, qty = 1, format = "") { if (slug === "sarat-gold-tea-24kg-bulk") format = format || BULK_FORMATS[0].value; else format = ""; const l = cart.find(x => x.slug === slug && (x.format || "") === format); l ? l.qty = Math.min(99, l.qty + qty) : cart.push({ slug, qty, ...(format ? { format } : {}) }); changed(); }
+function setQty(slug, q, format = "") { const l = cart.find(x => x.slug === slug && (x.format || "") === format); if (!l) return; if (q < 1) cart = cart.filter(x => x !== l); else l.qty = Math.min(99, q); changed(); }
 function logout() { if (supabase) supabase.auth.signOut(); user = null; changed(); }
 async function signInWithGoogle() {
   if (!supabase) { authMessage = "Sign-in is unavailable. Please reload and try again."; renderLogin(); return; }
@@ -57,9 +58,9 @@ function changed() { store("sarat-gold-cart", cart); render(); }
 /* ---------- html builders ---------- */
 const linesHTML = () => `<ul class="lines">${cart.map(l => { const p = find(l.slug); return `<li>
   <a href="product.html?slug=${p.slug}">${p.image ? `<img src="${p.image}" alt="${p.name} ${p.weight} pack">` : `<span class="cart-photo-placeholder" aria-label="Product photo needed">Photo needed</span>`}</a>
-  <div class="in"><div class="t"><div><b>${p.name}</b><small>${p.weight}</small></div>
-  <button class="rm" data-a="rm" data-s="${p.slug}" aria-label="Remove ${p.weight} pack">${ic("trash", 18)}</button></div>
-  <div class="b"><div class="qty"><button data-a="dec" data-s="${p.slug}" aria-label="Decrease quantity">${ic("minus", 14)}</button><span>${l.qty}</span><button data-a="inc" data-s="${p.slug}" aria-label="Increase quantity">${ic("plus", 14)}</button></div>
+  <div class="in"><div class="t"><div><b>${p.name}</b><small>${p.weight}</small>${l.format ? `<small class="cart-format">${esc(l.format)}</small>` : ""}</div>
+  <button class="rm" data-a="rm" data-s="${p.slug}" data-fmt="${esc(l.format || "")}" aria-label="Remove ${p.weight} pack">${ic("trash", 18)}</button></div>
+  <div class="b"><div class="qty"><button data-a="dec" data-s="${p.slug}" data-fmt="${esc(l.format || "")}" aria-label="Decrease quantity">${ic("minus", 14)}</button><span>${l.qty}</span><button data-a="inc" data-s="${p.slug}" data-fmt="${esc(l.format || "")}" aria-label="Increase quantity">${ic("plus", 14)}</button></div>
   <strong>${p.price === null ? money(null) : money(p.price * l.qty - (p.slug === "sarat-gold-tea-1kg" ? Math.floor(l.qty / 2) * 37 : 0))}</strong></div></div></li>`; }).join("")}</ul>`;
 
 const cardHTML = p => `<article class="card" data-slug="${p.slug}"><a class="im" href="product.html?slug=${p.slug}">${productVisual(p)}</a>
@@ -102,7 +103,7 @@ function chrome() {
 const authFormStyle = `style="display:grid;gap:14px;margin-top:22px;text-align:left"`;
 
 /* ---------- page rendering ---------- */
-let shop = { cat: "All", sort: "featured" }, pd = { img: 0, qty: 1 }, packagingIndex = 0, packagingTimer = null;
+let shop = { cat: "All", sort: "featured" }, pd = { img: 0, qty: 1, format: "" }, packagingIndex = 0, packagingTimer = null;
 function showPack(index) {
   const slides = document.querySelectorAll(".pack-slide"), dots = document.querySelectorAll(".pack-dots button");
   if (!slides.length) return;
@@ -172,11 +173,12 @@ function renderShop() {
 function renderProduct() {
   const p = find(params.get("slug"));
   if (!p) { $("#pd").innerHTML = `<div class="emptybox"><p>We could not find that product.</p><a class="btn btn-green" href="shop.html">Back to shop</a></div>`; return; }
+  if (p.slug === "sarat-gold-tea-24kg-bulk" && !pd.format) pd.format = BULK_FORMATS[0].value;
   document.title = `${p.name} ${p.weight} | Sarat Gold Tea`;
   $("#pd").dataset.slug = p.slug;
   $("#crumb").innerHTML = `<a href="shop.html">Shop</a> / <span style="color:var(--forest)">${p.weight}</span>`;
   $("#pd").innerHTML = `<div>${p.gallery.length ? `<img class="main" src="${p.gallery[pd.img]}" alt="${p.name} ${p.weight} pack"><div class="thumbs">${p.gallery.map((g, i) => `<button data-a="thumb" data-i="${i}" aria-pressed="${pd.img === i}" aria-label="Show image ${i + 1}"><img src="${g}" alt=""></button>`).join("")}</div>` : productVisual(p, "main")}</div>
-  <div><h1>${p.name}</h1><p class="w">${p.weight}</p><p class="pr">${priceHTML(p)}</p><p class="d">${p.description}</p>
+  <div><h1>${p.name}</h1><p class="w">${p.weight}</p><p class="pr">${priceHTML(p)}</p><p class="d">${p.description}</p>${p.slug === "sarat-gold-tea-24kg-bulk" ? `<label class="bulk-format-picker" for="bulk-format">Choose your 24 kg pack format<select id="bulk-format">${BULK_FORMATS.map(format => `<option value="${esc(format.value)}" ${pd.format === format.value ? "selected" : ""}>${esc(format.label)}</option>`).join("")}</select><small>Each option contains 24 kg in total.</small></label>` : ""}
   <div class="row"><b style="color:var(--forest)">Quantity</b><div class="qty"><button data-a="pdec" aria-label="Decrease quantity">${ic("minus", 16)}</button><span>${pd.qty}</span><button data-a="pinc" aria-label="Increase quantity">${ic("plus", 16)}</button></div></div>
   <div class="two"><button class="btn btn-green" data-a="padd" data-s="${p.slug}">Add to Cart</button><button class="btn btn-gold" data-a="buy" data-s="${p.slug}" ${p.price === null ? "disabled" : ""}>Buy Now</button></div>${p.price === null ? '<p class="price-note">Price is not set yet. Add to cart is available; checkout needs confirmed pricing.</p>' : ""}</div>`;
 }
@@ -213,7 +215,7 @@ document.addEventListener("click", e => {
     logout, acct: () => user ? logout() : goLogin("cart.html"),
     "google-login": signInWithGoogle,
 
-    inc: () => setQty(s, cart.find(l => l.slug === s).qty + 1), dec: () => setQty(s, cart.find(l => l.slug === s).qty - 1), rm: () => setQty(s, 0),
+    inc: () => setQty(s, cart.find(l => l.slug === s && (l.format || "") === (b.dataset.fmt || "")).qty + 1, b.dataset.fmt || ""), dec: () => setQty(s, cart.find(l => l.slug === s && (l.format || "") === (b.dataset.fmt || "")).qty - 1, b.dataset.fmt || ""), rm: () => setQty(s, 0, b.dataset.fmt || ""),
     checkout: () => { if (!user) { goLogin("cart.html"); return; } closeCart(); toast("Checkout is not built yet. This frontend is ready for payment integration."); },
     menu: () => { const o = $("#mobnav").classList.toggle("open"); b.setAttribute("aria-expanded", o); },
     top: () => window.scrollTo({ top: 0, behavior: "smooth" }),
@@ -221,12 +223,13 @@ document.addEventListener("click", e => {
     thumb: () => { pd.img = +b.dataset.i; renderProduct(); },
     "pack-prev": () => showPack(packagingIndex - 1), "pack-next": () => showPack(packagingIndex + 1), "pack-dot": () => showPack(+b.dataset.i),
     pinc: () => { pd.qty = Math.min(99, pd.qty + 1); renderProduct(); }, pdec: () => { pd.qty = Math.max(1, pd.qty - 1); renderProduct(); },
-    padd: () => { addItem(s, pd.qty); openCart(); },
-    buy: () => { addItem(s, pd.qty); if (!user) goLogin("cart.html"); else location.href = "cart.html"; },
+    padd: () => { addItem(s, pd.qty, pd.format); openCart(); },
+    buy: () => { addItem(s, pd.qty, pd.format); if (!user) goLogin("cart.html"); else location.href = "cart.html"; },
     cat: () => { shop.cat = s; renderShop(); }, filt: () => { const o = $("#filters").classList.toggle("open"); b.setAttribute("aria-expanded", o); }
   };
   go[a] && go[a]();
 });
+document.addEventListener("change", e => { if (e.target.id === "bulk-format") pd.format = e.target.value; });
 document.addEventListener("keydown", e => { if (e.key === "Escape") closeCart(); });
 
 chrome();
