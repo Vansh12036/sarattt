@@ -314,3 +314,6 @@ footer.ft{background:#10291f}.fg{padding-top:48px;padding-bottom:48px}.ft h3{fon
 .sum .offer-saving dd{color:#173a2c;font-weight:700}.sum .cart-total{margin-top:17px;padding-top:14px;border-top:1px solid rgba(18,61,43,.16);font-size:1.08rem}
 .shop-page-heading{padding:34px 0 38px}.shop-page-heading h1{font-size:clamp(2rem,3.4vw,2.8rem);line-height:1.08;letter-spacing:-.035em}.shop-page-heading p{margin-top:8px;font-size:1rem}
 @media(max-width:767px){.shop-page-heading{padding:26px 0 28px}.shop-page-heading h1{font-size:1.8rem;line-height:1.12}.shop-page-heading p{margin-top:6px;font-size:.93rem}}
+.card .pr,.pd .pr{display:flex;align-items:center;flex-wrap:wrap;gap:7px}.card .pr del,.pd .pr del{color:#81796c;font-size:.78em;font-weight:400}.discount-badge{display:inline-flex;align-items:center;padding:3px 6px;background:#e8efdf;color:#245236;font:700 10px "Hanken Grotesk",Arial,sans-serif;letter-spacing:.04em}
+.offer-clock{display:inline-flex;align-items:center;gap:10px;margin-top:12px;padding:7px 10px;border:1px solid rgba(228,199,120,.3);background:rgba(255,250,240,.07);color:rgba(255,250,240,.76);font-size:11px;letter-spacing:.04em}.offer-clock time{color:#e4c778;font-variant-numeric:tabular-nums;font-size:15px;font-weight:700;letter-spacing:.08em}
+@media(max-width:767px){.offer-clock{margin-top:10px}}

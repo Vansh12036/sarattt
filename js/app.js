@@ -110,7 +110,31 @@ function showPack(index) {
   slides.forEach((slide, i) => { slide.classList.toggle("is-active", i === packagingIndex); slide.setAttribute("aria-hidden", i !== packagingIndex); });
   dots.forEach((dot, i) => { if (i === packagingIndex) dot.setAttribute("aria-current", "true"); else dot.removeAttribute("aria-current"); });
 }
-function startPackRotation() {
+function startOfferCountdown() {
+  const clock = $("#offer-countdown");
+  if (!clock) return;
+  const key = "sarat-exclusive-offer-deadline";
+  const cycle = 24 * 60 * 60 * 1000;
+  let deadline = Number(load(key, 0));
+  if (!Number.isFinite(deadline) || deadline <= Date.now()) {
+    deadline = Date.now() + cycle;
+    store(key, deadline);
+  }
+  const update = () => {
+    let remaining = deadline - Date.now();
+    if (remaining <= 0) {
+      deadline = Date.now() + cycle;
+      store(key, deadline);
+      remaining = cycle;
+    }
+    const hours = Math.floor(remaining / 3600000);
+    const minutes = Math.floor((remaining % 3600000) / 60000);
+    const seconds = Math.floor((remaining % 60000) / 1000);
+    clock.textContent = `${String(hours).padStart(2, "0")}:${String(minutes).padStart(2, "0")}:${String(seconds).padStart(2, "0")}`;
+  };
+  update();
+  setInterval(update, 1000);
+}function startPackRotation() {
   const carousel = $(".pack-carousel"), slides = [...document.querySelectorAll(".pack-slide")];
   if (!carousel || slides.length !== 4) return;
   const dots = [...carousel.querySelectorAll(".pack-dots button")];
@@ -219,6 +243,7 @@ if (page === "home") $("#newsletter-form").addEventListener("submit", e => {
 
 async function start() {
   startPackRotation();
+  startOfferCountdown();
   if (supabase) {
     const { data } = await supabase.auth.getSession();
     user = data.session?.user || null;
