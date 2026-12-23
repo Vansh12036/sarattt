@@ -45,7 +45,7 @@ function logout() { if (supabase) supabase.auth.signOut(); user = null; changed(
 async function signInWithGoogle() {
   if (!supabase) { authMessage = "Sign-in is unavailable. Please reload and try again."; renderLogin(); return; }
   const requestedNext = params.get("next");
-  const next = ["cart.html", "shop.html", "index.html"].includes(requestedNext) ? requestedNext : "cart.html";
+  const next = ["cart.html", "checkout.html", "shop.html", "index.html"].includes(requestedNext) ? requestedNext : "cart.html";
   const { error } = await supabase.auth.signInWithOAuth({ provider: "google", options: { redirectTo: `${location.origin}/login.html?next=${encodeURIComponent(next)}` } });
   if (error) { authMessage = error.message; renderLogin(); }
 }
@@ -159,6 +159,7 @@ function render() {
   if (page === "shop") renderShop();
   if (page === "product") renderProduct();
   if (page === "cart") renderCart();
+  if (page === "checkout") renderCheckout();
   if (page === "login") renderLogin();
 }
 
@@ -193,10 +194,71 @@ function renderCart() {
     : `<div class="wrap"><div class="emptybox">${ic("bag", 44)}<p>Your cart is empty.</p><a class="btn btn-green" href="shop.html">Browse tea</a></div></div>`;
 }
 
+let checkoutLocation = null;
+let checkoutStatus = "";
+async function renderCheckout() {
+  const box = $("#checkoutbox");
+  if (!box) return;
+  if (!supabase) { box.innerHTML = '<h2>Checkout unavailable</h2><p>Could not connect to Supabase. Please reload and try again.</p>'; return; }
+  if (!user) { box.innerHTML = '<h2>Sign in to continue</h2><p>Your delivery details are saved to your account.</p><button class="btn btn-green" data-a="checkout-login">Continue with Google</button>'; return; }
+  if (!cart.length) { box.innerHTML = '<h2>Your cart is empty</h2><a class="btn btn-green" href="shop.html">Browse tea</a>'; return; }
+  let profile = {};
+  const { data } = await supabase.from("profiles").select("full_name,contact_number,pincode,address,address_method,location_lat,location_lng").eq("id", user.id).maybeSingle();
+  profile = data || {};
+  const meta = user.user_metadata || {};
+  const addressMethod = profile.address_method || "manual";
+  checkoutLocation = profile.location_lat != null && profile.location_lng != null ? { lat: profile.location_lat, lng: profile.location_lng } : null;
+  const locationDescription = checkoutLocation ? `Location selected · ${Number(checkoutLocation.lat).toFixed(5)}, ${Number(checkoutLocation.lng).toFixed(5)}` : "Use your device location to attach a map link to your delivery details.";
+  box.innerHTML = `<h2>Where should we deliver?</h2><p class="checkout-intro">Signed in as ${esc(user.email)}. Add your contact and delivery information below.</p>
+    <form id="checkout-form" class="checkout-form">
+      <label>Full name<input class="field" name="full_name" autocomplete="name" required maxlength="120" value="${esc(profile.full_name || meta.full_name || user.user_metadata?.name || "")}"></label>
+      <label>Contact number<input class="field" name="contact_number" type="tel" inputmode="tel" autocomplete="tel" pattern="[0-9+()\\s-]{7,20}" required maxlength="20" value="${esc(profile.contact_number || meta.contact_number || "")}"></label>
+      <label>PIN code<input class="field" name="pincode" inputmode="numeric" autocomplete="postal-code" pattern="[0-9]{6}" required maxlength="6" value="${esc(profile.pincode || meta.pincode || "")}"><small>Enter your 6 digit delivery PIN code.</small></label>
+      <fieldset class="address-choice"><legend>Address</legend><label class="choice"><input type="radio" name="address_method" value="manual" ${addressMethod === "manual" ? "checked" : ""}> Write address manually</label><label class="choice"><input type="radio" name="address_method" value="location" ${addressMethod === "location" ? "checked" : ""}> Select current location from map</label></fieldset>
+      <label id="manual-address-wrap">Delivery address<textarea class="field" name="address" rows="4" maxlength="600" autocomplete="street-address" placeholder="House or flat, street, area, city, state" ${addressMethod === "manual" ? "required" : ""}>${esc(profile.address_method === "manual" ? profile.address || "" : "")}</textarea></label>
+      <div id="location-address-wrap" class="location-box" ${addressMethod === "location" ? "" : "hidden"}><p id="location-status">${esc(locationDescription)}</p><button class="btn btn-out" type="button" data-a="current-location">Use current location</button>${checkoutLocation ? `<a class="map-link" target="_blank" rel="noopener" href="https://www.google.com/maps?q=${encodeURIComponent(checkoutLocation.lat + "," + checkoutLocation.lng)}">Open selected location in Google Maps</a>` : ""}<small>Allow location access in your browser. Your coordinates will be saved with this delivery profile.</small></div>
+      <p class="checkout-status" id="checkout-status" role="status">${esc(checkoutStatus)}</p><button class="btn btn-gold btn-block" type="submit">Save delivery details</button>
+    </form>`;
+  const due = total();
+  $("#checkout-summary").innerHTML = `<h2>Order summary</h2>${linesHTML()}<dl><div><dt>Items subtotal</dt><dd>${due === null ? "To be confirmed" : money(subtotal())}</dd></div><div><dt>Platform fee</dt><dd>${money(platformFee())}</dd></div><div><dt>Shipping</dt><dd>Free</dd></div><div class="cart-total"><dt>Total</dt><dd><b>${due === null ? "To be confirmed" : money(due)}</b></dd></div></dl>`;
+}
+
+function setAddressMode(mode) {
+  const manual = $("#manual-address-wrap"), locationBox = $("#location-address-wrap"), field = $("#manual-address-wrap textarea");
+  if (!manual || !locationBox) return;
+  manual.hidden = mode !== "manual"; locationBox.hidden = mode !== "location"; field.required = mode === "manual";
+}
+
+function useCurrentLocation(button) {
+  const status = $("#location-status");
+  if (!navigator.geolocation) { status.textContent = "Location is not available in this browser. Enter your address manually."; return; }
+  button.disabled = true; status.textContent = "Getting your current location…";
+  navigator.geolocation.getCurrentPosition(position => {
+    checkoutLocation = { lat: position.coords.latitude, lng: position.coords.longitude };
+    status.textContent = `Location selected · ${checkoutLocation.lat.toFixed(5)}, ${checkoutLocation.lng.toFixed(5)}`;
+    const link = document.createElement("a"); link.className = "map-link"; link.target = "_blank"; link.rel = "noopener"; link.href = `https://www.google.com/maps?q=${encodeURIComponent(checkoutLocation.lat + "," + checkoutLocation.lng)}`; link.textContent = "Open selected location in Google Maps";
+    $("#location-address-wrap .map-link")?.remove(); $("#location-address-wrap").insertBefore(link, $("#location-address-wrap small")); button.disabled = false;
+  }, error => { status.textContent = error.code === 1 ? "Location permission was denied. Allow access or enter your address manually." : "Could not get your location. Try again or enter your address manually."; button.disabled = false; }, { enableHighAccuracy: true, timeout: 15000, maximumAge: 60000 });
+}
+
+async function submitCheckout(form) {
+  const status = $("#checkout-status");
+  const values = Object.fromEntries(new FormData(form));
+  const locationMode = values.address_method === "location";
+  if (locationMode && !checkoutLocation) { status.textContent = "Select your current location before saving."; return; }
+  const profile = { id: user.id, full_name: String(values.full_name).trim(), contact_number: String(values.contact_number).trim(), pincode: String(values.pincode).trim(), address: locationMode ? `Current location (${checkoutLocation.lat}, ${checkoutLocation.lng})` : String(values.address).trim(), address_method: values.address_method, location_lat: locationMode ? checkoutLocation.lat : null, location_lng: locationMode ? checkoutLocation.lng : null, updated_at: new Date().toISOString() };
+  status.textContent = "Saving your delivery details…";
+  const { error } = await supabase.from("profiles").upsert(profile, { onConflict: "id" });
+  if (error) { status.textContent = `Could not save your details: ${error.message}. Check that the updated profiles SQL has been run in Supabase.`; return; }
+  await supabase.auth.updateUser({ data: { full_name: profile.full_name, contact_number: profile.contact_number, pincode: profile.pincode, address: profile.address, address_method: profile.address_method, location_lat: profile.location_lat, location_lng: profile.location_lng } });
+  checkoutStatus = "Delivery details saved. Your order is ready for confirmation.";
+  status.textContent = checkoutStatus;
+}
+
 function renderLogin() {
   if (!supabase) { $("#loginbox").innerHTML = `<h1>Login unavailable</h1><p>Sign-in is unavailable right now. Please reload and try again.</p>`; return; }
   const requestedNext = params.get("next");
-  const next = ["cart.html", "shop.html", "index.html"].includes(requestedNext) ? requestedNext : "cart.html";
+  const next = ["cart.html", "checkout.html", "shop.html", "index.html"].includes(requestedNext) ? requestedNext : "cart.html";
   if (!user) {
     $("#loginbox").innerHTML = `<h1>Welcome to Sarat Gold Tea</h1><p style="margin-top:8px">Continue with your Google account to access your order.</p><button class="g-btn" type="button" data-a="google-login"><svg width="20" height="20" viewBox="0 0 48 48" aria-hidden="true"><path fill="#4285F4" d="M43.6 24.5c0-1.4-.1-2.8-.4-4.1H24v7.8h11a9.4 9.4 0 0 1-4.1 6.2v5.1h6.7c3.9-3.6 6-8.9 6-15z"/><path fill="#34A853" d="M24 44c5.5 0 10.1-1.8 13.5-4.8l-6.7-5.1c-1.8 1.2-4.1 1.9-6.8 1.9-5.2 0-9.6-3.5-11.2-8.2H5.9v5.2A20 20 0 0 0 24 44z"/><path fill="#FBBC05" d="M12.8 27.8a12 12 0 0 1 0-7.6V15H5.9a20 20 0 0 0 0 17.1z"/><path fill="#EA4335" d="M24 12.1c3 0 5.7 1 7.8 3.1l5.9-5.9A19.6 19.6 0 0 0 24 4 20 20 0 0 0 5.9 15l6.9 5.2c1.6-4.7 6-8.1 11.2-8.1z"/></svg>Continue with Google</button><p class="note" id="auth-status" role="status">${esc(authMessage)}</p>`;
     return;
@@ -216,7 +278,9 @@ document.addEventListener("click", e => {
     "google-login": signInWithGoogle,
 
     inc: () => setQty(s, cart.find(l => l.slug === s && (l.format || "") === (b.dataset.fmt || "")).qty + 1, b.dataset.fmt || ""), dec: () => setQty(s, cart.find(l => l.slug === s && (l.format || "") === (b.dataset.fmt || "")).qty - 1, b.dataset.fmt || ""), rm: () => setQty(s, 0, b.dataset.fmt || ""),
-    checkout: () => { if (!user) { goLogin("cart.html"); return; } closeCart(); toast("Checkout is not built yet. This frontend is ready for payment integration."); },
+    checkout: () => { closeCart(); if (!user) goLogin("checkout.html"); else location.href = "checkout.html"; },
+    "checkout-login": () => signInWithGoogle(),
+    "current-location": () => useCurrentLocation(b),
     menu: () => { const o = $("#mobnav").classList.toggle("open"); b.setAttribute("aria-expanded", o); },
     top: () => window.scrollTo({ top: 0, behavior: "smooth" }),
     search: () => { $("#searchbar").classList.toggle("open"); $("#searchbar input").focus(); },
@@ -230,6 +294,8 @@ document.addEventListener("click", e => {
   go[a] && go[a]();
 });
 document.addEventListener("change", e => { if (e.target.id === "bulk-format") pd.format = e.target.value; });
+document.addEventListener("change", e => { if (e.target.name === "address_method") setAddressMode(e.target.value); });
+document.addEventListener("submit", e => { if (e.target.id === "checkout-form") { e.preventDefault(); submitCheckout(e.target); } });
 document.addEventListener("keydown", e => { if (e.key === "Escape") closeCart(); });
 
 chrome();

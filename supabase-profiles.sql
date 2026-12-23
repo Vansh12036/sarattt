@@ -5,9 +5,19 @@ create table if not exists public.profiles (
   full_name text not null,
   contact_number text not null,
   pincode text not null check (pincode ~ '^[0-9]{6}$'),
+  address text not null default '',
+  address_method text not null default 'manual' check (address_method in ('manual', 'location')),
+  location_lat double precision,
+  location_lng double precision,
   created_at timestamptz not null default now(),
   updated_at timestamptz not null default now()
 );
+
+-- Also upgrades profiles created by the earlier profile setup.
+alter table public.profiles add column if not exists address text not null default '';
+alter table public.profiles add column if not exists address_method text not null default 'manual';
+alter table public.profiles add column if not exists location_lat double precision;
+alter table public.profiles add column if not exists location_lng double precision;
 
 alter table public.profiles enable row level security;
 grant select, insert, update on public.profiles to authenticated;

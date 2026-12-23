@@ -6,8 +6,8 @@ No install or build. Open `index.html` in a browser (or run `python3 -m http.ser
 - Logo, address, WhatsApp/Instagram links: `SITE` in `js/products.js`
 - Supplied product photos and remaining photo requirements: `assets/README.md`
 - Cart persists in localStorage. The shop page requires Google sign-in and a completed customer profile.
-- Google OAuth verifies the user's email. Their name, contact number, and PIN code are saved to Supabase Auth user metadata.
-- The profile form also upserts these details into `public.profiles`; run `supabase-profiles.sql` once in the new project's SQL Editor first. Row Level Security limits each customer to their own profile row.
+- Google OAuth verifies the user's email. Checkout collects their name, contact number, PIN code, and either a manually entered delivery address or current device location with a Google Maps link.
+- Checkout saves these details to Supabase Auth user metadata and upserts them into `public.profiles`. Run `supabase-profiles.sql` in the project's SQL Editor to create or upgrade the profile table. Row Level Security limits each customer to their own profile row.
 
 ## Supabase setup
 
