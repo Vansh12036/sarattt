@@ -276,9 +276,32 @@ function renderPaymentOptions() {
     </div>`;
 }
 
-function confirmCashOnDelivery() {
+async function confirmCashOnDelivery(button) {
   const status = $("#cod-status");
-  if (status) status.textContent = "Cash on delivery selected. Please contact V.K. Trading Company to confirm your order.";
+  if (!status) return;
+  if (!savedDelivery || !cart.length || total() === null) { status.textContent = "Please save your delivery details again before placing this order."; return; }
+  status.textContent = "Placing your cash-on-delivery order…";
+  button.disabled = true;
+  const order = {
+    customer_id: user.id,
+    order_total: total(),
+    payment_method: "cod",
+    payment_reference: null,
+    payment_status: "pending",
+    order_status: "confirmed",
+    items: cart.map(line => { const product = find(line.slug); return { slug: line.slug, name: product.name, weight: product.weight, quantity: line.qty, format: line.format || "", unit_price: product.price }; }),
+    delivery_details: savedDelivery
+  };
+  const { data, error } = await supabase.from("orders").insert(order).select("id").single();
+  if (error) {
+    status.textContent = `Could not place the order: ${error.message}. Run the updated supabase-orders.sql in Supabase and try again.`;
+    button.disabled = false;
+    return;
+  }
+  cart = [];
+  store("sarat-gold-cart", cart);
+  $("#badge").textContent = "";
+  $("#checkoutbox").innerHTML = `<h2>Order successful</h2><p class="checkout-intro">Your cash-on-delivery order has been placed. Please pay ${money(order.order_total)} when it arrives.</p><div class="payment-option"><p><b>Order ID:</b> ${esc(data.id)}</p><p><b>Order status:</b> Confirmed</p><p><b>Payment:</b> Cash on delivery</p><p><b>Amount due on delivery:</b> ${money(order.order_total)}</p></div>`;
 }
 
 async function submitUpiReference(form) {
@@ -333,7 +356,7 @@ document.addEventListener("click", e => {
     inc: () => setQty(s, cart.find(l => l.slug === s && (l.format || "") === (b.dataset.fmt || "")).qty + 1, b.dataset.fmt || ""), dec: () => setQty(s, cart.find(l => l.slug === s && (l.format || "") === (b.dataset.fmt || "")).qty - 1, b.dataset.fmt || ""), rm: () => setQty(s, 0, b.dataset.fmt || ""),
     checkout: () => { closeCart(); if (!user) goLogin("checkout.html"); else location.href = "checkout.html"; },
     "checkout-login": () => signInWithGoogle(),
-    "confirm-cod": confirmCashOnDelivery,
+    "confirm-cod": () => confirmCashOnDelivery(b),
     "current-location": () => useCurrentLocation(b),
     menu: () => { const o = $("#mobnav").classList.toggle("open"); b.setAttribute("aria-expanded", o); },
     top: () => window.scrollTo({ top: 0, behavior: "smooth" }),

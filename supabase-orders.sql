@@ -28,5 +28,8 @@ create policy "Customers can submit own pending orders"
   with check (
     (select auth.uid()) = customer_id
     and payment_status = 'pending'
-    and order_status = 'pending_verification'
+    and (
+      (payment_method = 'upi' and order_status = 'pending_verification')
+      or (payment_method = 'cod' and order_status = 'confirmed' and payment_reference is null)
+    )
   );
