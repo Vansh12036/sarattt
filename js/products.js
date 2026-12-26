@@ -5,6 +5,10 @@ const SITE = {
   address: "Bhiwani Road, Jind, Haryana, India",
   // No official standalone logo was supplied; the site uses a text wordmark.
   logo: "",
+  // Add the business UPI ID to enable UPI app payments and QR at checkout.
+  upiId: "121vansh121-2@okhdfcbank",
+  upiPayeeName: "Vansh Mittal",
+  upiQrImage: "assets/upi-payment-qr.png",
   whatsappUrl: "",
   instagramUrl: ""
 };

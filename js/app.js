@@ -196,6 +196,7 @@ function renderCart() {
 
 let checkoutLocation = null;
 let checkoutStatus = "";
+let deliverySaved = false;
 async function renderCheckout() {
   const box = $("#checkoutbox");
   if (!box) return;
@@ -219,6 +220,7 @@ async function renderCheckout() {
       <div id="location-address-wrap" class="location-box" ${addressMethod === "location" ? "" : "hidden"}><p id="location-status">${esc(locationDescription)}</p><button class="btn btn-out" type="button" data-a="current-location">Use current location</button>${checkoutLocation ? `<a class="map-link" target="_blank" rel="noopener" href="https://www.google.com/maps?q=${encodeURIComponent(checkoutLocation.lat + "," + checkoutLocation.lng)}">Open selected location in Google Maps</a>` : ""}<small>Allow location access in your browser. Your coordinates will be saved with this delivery profile.</small></div>
       <p class="checkout-status" id="checkout-status" role="status">${esc(checkoutStatus)}</p><button class="btn btn-gold btn-block" type="submit">Save delivery details</button>
     </form>`;
+  if (deliverySaved) renderPaymentOptions();
   const due = total();
   $("#checkout-summary").innerHTML = `<h2>Order summary</h2>${linesHTML()}<dl><div><dt>Items subtotal</dt><dd>${due === null ? "To be confirmed" : money(subtotal())}</dd></div><div><dt>Platform fee</dt><dd>${money(platformFee())}</dd></div><div><dt>Shipping</dt><dd>Free</dd></div><div class="cart-total"><dt>Total</dt><dd><b>${due === null ? "To be confirmed" : money(due)}</b></dd></div></dl>`;
 }
@@ -253,6 +255,27 @@ async function submitCheckout(form) {
   await supabase.auth.updateUser({ data: { full_name: profile.full_name, contact_number: profile.contact_number, pincode: profile.pincode, address: profile.address, address_method: profile.address_method, location_lat: profile.location_lat, location_lng: profile.location_lng } });
   checkoutStatus = "Delivery details saved. Your order is ready for confirmation.";
   status.textContent = checkoutStatus;
+  deliverySaved = true;
+  renderPaymentOptions();
+}
+
+function renderPaymentOptions() {
+  const box = $("#checkoutbox");
+  if (!box) return;
+  const due = total();
+  const hasUpi = Boolean(SITE.upiId && String(SITE.upiId).includes("@"));
+  const upiUri = hasUpi ? `upi://pay?${new URLSearchParams({ pa: SITE.upiId, pn: SITE.upiPayeeName || SITE.company, am: due.toFixed(2), cu: "INR", tn: "Sarat Gold Tea order" })}` : "";
+  box.innerHTML = `<h2>Choose how to pay</h2><p class="checkout-intro">Delivery details saved. Select a payment option for your ${money(due)} order.</p>
+    <div class="payment-options">
+      <section class="payment-option"><div><h3>1. Pay directly with UPI</h3><p>Open your UPI app and pay the exact order amount.</p></div>${hasUpi ? `<a class="btn btn-green btn-block" href="${esc(upiUri)}">Open UPI app · ${money(due)}</a><small>Pay to ${esc(SITE.upiId)}</small>` : `<p class="payment-setup-note">UPI payment will be available after the business UPI ID is added in js/products.js.</p>`}</section>
+      <section class="payment-option"><div><h3>2. Scan the UPI QR code</h3><p>Scan with any UPI app, then enter the exact order amount shown above.</p></div>${hasUpi ? `<img class="payment-qr" src="${esc(SITE.upiQrImage)}" alt="UPI QR code for ${esc(SITE.upiPayeeName || SITE.company)}" width="220" height="220"><small>Pay ${esc(money(due))} to ${esc(SITE.upiPayeeName || SITE.company)}</small>` : `<p class="payment-setup-note">QR payment will be available after the business UPI ID is added in js/products.js.</p>`}</section>
+      <section class="payment-option"><div><h3>3. Cash on delivery</h3><p>Pay in cash when your order arrives.</p></div><button class="btn btn-gold btn-block" type="button" data-a="confirm-cod">Place order with cash on delivery</button><p class="checkout-status" id="cod-status" role="status"></p></section>
+    </div>`;
+}
+
+function confirmCashOnDelivery() {
+  const status = $("#cod-status");
+  if (status) status.textContent = "Cash on delivery selected. Please contact V.K. Trading Company to confirm your order.";
 }
 
 function renderLogin() {
@@ -280,6 +303,7 @@ document.addEventListener("click", e => {
     inc: () => setQty(s, cart.find(l => l.slug === s && (l.format || "") === (b.dataset.fmt || "")).qty + 1, b.dataset.fmt || ""), dec: () => setQty(s, cart.find(l => l.slug === s && (l.format || "") === (b.dataset.fmt || "")).qty - 1, b.dataset.fmt || ""), rm: () => setQty(s, 0, b.dataset.fmt || ""),
     checkout: () => { closeCart(); if (!user) goLogin("checkout.html"); else location.href = "checkout.html"; },
     "checkout-login": () => signInWithGoogle(),
+    "confirm-cod": confirmCashOnDelivery,
     "current-location": () => useCurrentLocation(b),
     menu: () => { const o = $("#mobnav").classList.toggle("open"); b.setAttribute("aria-expanded", o); },
     top: () => window.scrollTo({ top: 0, behavior: "smooth" }),
