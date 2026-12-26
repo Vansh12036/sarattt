@@ -197,6 +197,7 @@ function renderCart() {
 let checkoutLocation = null;
 let checkoutStatus = "";
 let deliverySaved = false;
+let savedDelivery = null;
 async function renderCheckout() {
   const box = $("#checkoutbox");
   if (!box) return;
@@ -253,6 +254,7 @@ async function submitCheckout(form) {
   const { error } = await supabase.from("profiles").upsert(profile, { onConflict: "id" });
   if (error) { status.textContent = `Could not save your details: ${error.message}. Check that the updated profiles SQL has been run in Supabase.`; return; }
   await supabase.auth.updateUser({ data: { full_name: profile.full_name, contact_number: profile.contact_number, pincode: profile.pincode, address: profile.address, address_method: profile.address_method, location_lat: profile.location_lat, location_lng: profile.location_lng } });
+  savedDelivery = profile;
   checkoutStatus = "Delivery details saved. Your order is ready for confirmation.";
   status.textContent = checkoutStatus;
   deliverySaved = true;
@@ -269,6 +271,7 @@ function renderPaymentOptions() {
     <div class="payment-options">
       <section class="payment-option"><div><h3>1. Pay directly with UPI</h3><p>Open your UPI app and pay the exact order amount.</p></div>${hasUpi ? `<a class="btn btn-green btn-block" href="${esc(upiUri)}">Open UPI app · ${money(due)}</a><small>Pay to ${esc(SITE.upiId)}</small>` : `<p class="payment-setup-note">UPI payment will be available after the business UPI ID is added in js/products.js.</p>`}</section>
       <section class="payment-option"><div><h3>2. Scan the UPI QR code</h3><p>Scan with any UPI app, then enter the exact order amount shown above.</p></div>${hasUpi ? `<img class="payment-qr" src="${esc(SITE.upiQrImage)}" alt="UPI QR code for ${esc(SITE.upiPayeeName || SITE.company)}" width="220" height="220"><small>Pay ${esc(money(due))} to ${esc(SITE.upiPayeeName || SITE.company)}</small>` : `<p class="payment-setup-note">QR payment will be available after the business UPI ID is added in js/products.js.</p>`}</section>
+      ${hasUpi ? `<form id="upi-reference-form" class="payment-option"><div><h3>Submit your UPI payment reference</h3><p>After paying by UPI app or QR, enter the transaction reference or UTR from your app. We’ll verify it before confirming your order.</p></div><label>UPI transaction reference / UTR<input class="field" name="payment_reference" required minlength="6" maxlength="120" autocomplete="off" placeholder="Enter the reference shown in your UPI app"></label><button class="btn btn-gold btn-block" type="submit">Submit payment reference</button><p class="checkout-status" id="payment-submit-status" role="status"></p></form>` : ""}
       <section class="payment-option"><div><h3>3. Cash on delivery</h3><p>Pay in cash when your order arrives.</p></div><button class="btn btn-gold btn-block" type="button" data-a="confirm-cod">Place order with cash on delivery</button><p class="checkout-status" id="cod-status" role="status"></p></section>
     </div>`;
 }
@@ -276,6 +279,33 @@ function renderPaymentOptions() {
 function confirmCashOnDelivery() {
   const status = $("#cod-status");
   if (status) status.textContent = "Cash on delivery selected. Please contact V.K. Trading Company to confirm your order.";
+}
+
+async function submitUpiReference(form) {
+  const status = $("#payment-submit-status");
+  const reference = String(new FormData(form).get("payment_reference") || "").trim();
+  if (!reference || reference.length < 6) { status.textContent = "Enter the transaction reference from your UPI app."; return; }
+  if (!savedDelivery || !cart.length || total() === null) { status.textContent = "Please save your delivery details again before submitting payment."; return; }
+  const button = form.querySelector('button[type="submit"]');
+  status.textContent = "Submitting your reference…";
+  button.disabled = true;
+  const order = {
+    customer_id: user.id,
+    order_total: total(),
+    payment_method: "upi",
+    payment_reference: reference,
+    payment_status: "pending",
+    order_status: "pending_verification",
+    items: cart.map(line => { const product = find(line.slug); return { slug: line.slug, name: product.name, weight: product.weight, quantity: line.qty, format: line.format || "", unit_price: product.price }; }),
+    delivery_details: savedDelivery
+  };
+  const { data, error } = await supabase.from("orders").insert(order).select("id").single();
+  if (error) {
+    status.textContent = `Could not submit the reference: ${error.message}. Confirm that supabase-orders.sql has been run in Supabase.`;
+    button.disabled = false;
+    return;
+  }
+  $("#checkoutbox").innerHTML = `<h2>Order pending verification</h2><p class="checkout-intro">We received your UPI transaction reference. We’ll verify the payment before confirming the order.</p><div class="payment-option"><p><b>Order reference:</b> ${esc(data.id)}</p><p><b>Payment status:</b> Pending verification</p><p><b>UPI transaction reference:</b> ${esc(reference)}</p><p><b>Order total:</b> ${money(order.order_total)}</p></div>`;
 }
 
 function renderLogin() {
@@ -320,6 +350,7 @@ document.addEventListener("click", e => {
 document.addEventListener("change", e => { if (e.target.id === "bulk-format") pd.format = e.target.value; });
 document.addEventListener("change", e => { if (e.target.name === "address_method") setAddressMode(e.target.value); });
 document.addEventListener("submit", e => { if (e.target.id === "checkout-form") { e.preventDefault(); submitCheckout(e.target); } });
+document.addEventListener("submit", e => { if (e.target.id === "upi-reference-form") { e.preventDefault(); submitUpiReference(e.target); } });
 document.addEventListener("keydown", e => { if (e.key === "Escape") closeCart(); });
 
 chrome();

@@ -8,6 +8,7 @@ No install or build. Open `index.html` in a browser (or run `python3 -m http.ser
 - Cart persists in localStorage. The shop page requires Google sign-in and a completed customer profile.
 - Google OAuth verifies the user's email. Checkout collects their name, contact number, PIN code, and either a manually entered delivery address or current device location with a Google Maps link.
 - Checkout saves these details to Supabase Auth user metadata and upserts them into `public.profiles`. Run `supabase-profiles.sql` in the project's SQL Editor to create or upgrade the profile table. Row Level Security limits each customer to their own profile row.
+- After a customer pays by UPI, checkout accepts their UPI transaction reference and creates an order with pending payment status. Run `supabase-orders.sql` in the project's SQL Editor to create the orders table. Verify each UPI payment in your bank/UPI account before changing its status to paid and confirming the order; a submitted reference is not proof of payment.
 
 ## Supabase setup
 
